@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>anaquel-core</AssemblyName>
+    <RootNamespace>Anaquel.Core.Cli</RootNamespace>
+    <Nullable>annotations</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Same code as the Windows app, compiled for .NET 8 without touching it: the Search library is linked, not copied -->
+    <SearchSource>..\..\..\src\Anaquel.Search</SearchSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SearchSource)\**\*.cs" Exclude="$(SearchSource)\obj\**;$(SearchSource)\bin\**" LinkBase="Search" />
+  </ItemGroup>
+  <PropertyGroup>
+    <RemoteSource>..\..\..\src\Anaquel.Remote</RemoteSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The web interface (server, login, limits, mobile frontend) is the Windows one, linked as is: it only needs an IWebBackend -->
+    <Compile Include="$(RemoteSource)\*.cs" LinkBase="Remote" />
+    <EmbeddedResource Include="$(RemoteSource)\wwwroot\*" LogicalName="Anaquel.Remote.wwwroot.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FeedsSource>..\..\..\src\Anaquel.Feeds</FeedsSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(FeedsSource)\*.cs" LinkBase="Feeds" />
+    <!-- The language-model clients, and two files of the Windows app that need nothing from WPF (they use the small stand-ins in Shims.cs) -->
+    <Compile Include="..\..\..\src\Anaquel.Ai\*.cs" LinkBase="Ai" />
+    <Compile Include="..\..\..\src\Anaquel.App\AskService.cs" LinkBase="App" />
+    <Compile Include="..\..\..\src\Anaquel.App\AiTasks.cs" LinkBase="App" />
+    <!-- Rules and the inbox monitor: the same model, engine and watcher as the Windows app -->
+    <Compile Include="..\..\..\src\Anaquel.App\AutoRules.cs" LinkBase="App" />
+    <Compile Include="..\..\..\src\Anaquel.App\Devonthink.cs" LinkBase="App" />
+    <Compile Include="..\..\..\src\Anaquel.App\FileOps.cs" LinkBase="App" />
+    <Compile Include="..\..\..\src\Anaquel.App\InboxWatcher.cs" LinkBase="App" />
+    <!-- File verification (and the allowed-duplicates store that shares its folder) -->
+    <Compile Include="..\..\..\src\Anaquel.App\FileIntegrity.cs" LinkBase="App" />
+    <!-- The article stylesheets of the Windows app, copied to {datos}/css the first time -->
+    <EmbeddedResource Include="..\..\..\src\Anaquel.App\Assets\css\*.css" LogicalName="Anaquel.Assets.css.%(Filename)%(Extension)" />
+    <!-- Audio: noise removal, Whisper and the summary. AudioTools.cs is replaced by AudioLinux.cs (it looks for .exe files) -->
+    <Compile Include="..\..\..\src\Anaquel.Audio\*.cs" Exclude="..\..\..\src\Anaquel.Audio\AudioTools.cs" LinkBase="Audio" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
+    <PackageReference Include="Markdig" Version="0.37.0" />
+    <PackageReference Include="ReverseMarkdown" Version="6.2.1" />
+    <PackageReference Include="SmartReader" Version="0.11.1" />
+    <PackageReference Include="PuppeteerSharp" Version="20.2.4" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Same versions as src\Anaquel.Search so the index format is the one the Windows app writes and reads -->
+    <PackageReference Include="Lucene.Net" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.Analysis.Common" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.Queries" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.QueryParser" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.Highlighter" Version="4.8.0-beta00017" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <!-- PdfPages (page rotation and extraction) is the Windows source, linked with the Search library; here it runs on the plain PDFsharp package -->
+    <PackageReference Include="PDFsharp" Version="6.1.1" />
+  </ItemGroup>
+</Project>

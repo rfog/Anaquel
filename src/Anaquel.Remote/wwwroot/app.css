@@ -1,0 +1,121 @@
+:root { color-scheme: light dark; --bg:#fff; --fg:#1d1d1f; --muted:#6b7280; --line:#d9dce1; --accent:#0b7a8f; --mark:#ffe066; --card:#f6f7f9; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1e1f22; --fg:#e6e6e6; --muted:#9aa0a6; --line:#3a3d42; --accent:#4fc1d6; --mark:#6b5b00; --card:#27292d; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.45 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+[hidden] { display:none !important; }
+input, select, button, .button { font:inherit; padding:.55em .8em; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); }
+button, .button { cursor:pointer; text-decoration:none; display:inline-block; }
+button:hover, .button:hover { border-color:var(--accent); }
+.link { border:0; background:none; color:var(--accent); padding:.4em; }
+.error { color:#c0392b; min-height:1.4em; }
+#login { max-width:360px; margin:12vh auto; padding:0 16px; }
+#login form { display:grid; gap:12px; }
+header { display:flex; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; align-items:center; }
+#searchForm { display:flex; gap:8px; flex:1; flex-wrap:wrap; }
+#query { flex:1 1 220px; min-width:0; }
+main { max-width:1100px; margin:0 auto; padding:12px; }
+#summary { color:var(--muted); margin:.2em 0 .8em; }
+#list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+#list li { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card); cursor:pointer; }
+#list li:hover { border-color:var(--accent); }
+.name { font-weight:600; word-break:break-word; }
+.where { color:var(--muted); font-size:.85em; word-break:break-word; }
+.snippet { margin-top:6px; font-size:.92em; word-break:break-word; }
+mark { background:var(--mark); color:inherit; border-radius:2px; padding:0 1px; }
+mark.current { outline:2px solid var(--accent); }
+#more { margin:14px auto; display:block; }
+#preview .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; position:sticky; top:58px; background:var(--bg); padding:8px 0; border-bottom:1px solid var(--line); }
+#previewName { flex:1 1 160px; word-break:break-word; }
+#count { color:var(--muted); font-size:.9em; }
+#text { white-space:pre-wrap; word-wrap:break-word; font:14px/1.55 ui-monospace, Consolas, monospace; margin:12px 0; }
+/* Below two columns (phones, and tablets upright) the preview takes the whole screen, and «Volver» goes back to the results */
+@media (max-width: 899px) {
+  #preview { position:fixed; inset:0; z-index:5; overflow:auto; background:var(--bg); padding:0 12px 12px; }
+  #preview .bar { top:0; }
+}
+@media (min-width: 900px) {
+  main { display:grid; grid-template-columns: minmax(300px, 40%) 1fr; gap:16px; align-items:start; }
+  #back { display:none; }
+}
+
+.box { grid-column: 1 / -1; margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.box summary { cursor: pointer; font-weight: 600; }
+#uploadForm { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+#uploadMsg, #noteMsg { color: var(--muted); margin: .5em 0 0; }
+#noteForm { display:grid; gap:8px; margin-top:8px; }
+#noteText { font:inherit; padding:.55em .8em; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); resize:vertical; min-height:7em; width:100%; }
+#noteForm .row { display:flex; gap:8px; align-items:center; }
+
+/* Handwritten note: white paper in both themes (it is saved as a picture, and read by OCR) */
+.inkbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+.swatch { width:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+.swatch span { width:20px; height:20px; border-radius:50%; display:block; }
+.swatch.black span { background:#1d1d1f; } .swatch.blue span { background:#1e66d0; } .swatch.red span { background:#d92b2b; }
+.swatch.on { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+#inkCanvas { display:block; width:100%; height:min(60vh, 560px); margin-top:8px; background:#fff; border:1px solid var(--line); border-radius:8px; touch-action:none; cursor:crosshair; }
+.inkrow { display:flex; gap:10px; align-items:center; margin-top:8px; }
+#inkMsg { color:var(--muted); }
+
+/* What came in through Android's «Compartir» */
+.banner { grid-column:1 / -1; margin:0 0 12px; padding:10px 12px; border-radius:8px; background:var(--card); border:1px solid var(--accent); word-break:break-word; }
+
+/* Voice note */
+.hint { color:var(--muted); margin:.5em 0 0; }
+.hint:empty { display:none; }
+.timer { font-variant-numeric:tabular-nums; color:var(--muted); min-width:3em; }
+#voiceRecord.recording { color:#c0392b; border-color:#c0392b; }
+#voicePlayer { width:100%; margin-top:8px; }
+
+/* Filing the Inbox */
+.items { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
+.items li { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card); cursor:pointer; }
+.items li:hover { border-color:var(--accent); }
+.items li.empty { cursor:default; color:var(--muted); background:none; border-style:dashed; }
+#inboxMsg { color:var(--muted); margin:.5em 0 0; }
+#inboxMsg:empty { display:none; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid var(--line); }
+.danger { color:#c0392b; }
+dialog { width:min(560px, calc(100vw - 24px)); max-height:85vh; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--fg); padding:16px; }
+dialog::backdrop { background:rgba(0,0,0,.35); }
+dialog h2 { font-size:1.05em; margin:0 0 10px; word-break:break-word; outline:none; } /* the title takes the focus on opening, so a phone does not raise its keyboard over the suggestions */
+dialog form > input, dialog .field input { width:100%; }
+dialog .field { display:grid; gap:6px; color:var(--muted); font-size:.92em; }
+dialog .field input { color:var(--fg); font-size:16px; }
+dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+#folderMsg, #renameMsg { color:var(--muted); margin:.5em 0; min-height:1.2em; }
+.folders { list-style:none; margin:0; padding:0; display:grid; gap:6px; overflow:auto; max-height:52vh; }
+.folder { width:100%; text-align:left; display:grid; gap:2px; padding:10px 12px; }
+.folder .tag { font-size:.75em; font-weight:600; margin-left:8px; padding:1px 6px; border-radius:999px; background:var(--line); color:var(--fg); vertical-align:middle; }
+.folder .tag-parecido { background:var(--accent); color:var(--bg); }
+.folder .reason { color:var(--muted); font-size:.8em; }
+
+/* Touch: targets of at least 44 px (Apple's minimum), no double-tap zoom on controls, and the iPhone's notch and home bar kept clear */
+input, select, button, .button, .box summary { min-height:44px; touch-action:manipulation; }
+.box summary { display:flex; align-items:center; list-style:none; }
+.box summary::-webkit-details-marker { display:none; }
+.box summary::before { content:"▸"; width:1.2em; color:var(--muted); }
+.box[open] summary::before { content:"▾"; }
+.link { min-width:44px; }
+body { padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom); }
+#previewName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#prev, #next { min-width:44px; }
+
+@media (max-width: 700px) {
+  /* Two tidy rows: the search box across, then where to search, Buscar and Salir */
+  header { display:grid; grid-template-columns:minmax(0, 1fr) auto auto; gap:8px; padding:8px 12px; }
+  #searchForm { display:contents; }
+  #query { grid-column:1 / -1; }
+  #indexes { min-width:0; }
+  /* A long passage must not fill the screen: the whole text is one tap away */
+  .snippet { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  #list li { padding:12px 14px; }
+  /* The preview's bar: back and the name, then the count, the arrows and the download */
+  #preview .bar { display:grid; grid-template-columns:auto minmax(0, 1fr) auto auto auto; grid-template-areas:"back name name name read" "count count prev next download"; gap:6px 8px; }
+  #back { grid-area:back; } #previewName { grid-area:name; } #count { grid-area:count; } #prev { grid-area:prev; } #next { grid-area:next; } #download { grid-area:download; } #readPdf { grid-area:read; }
+}
+
+/* Reading on a phone or a tablet (any width, told by the finger as pointer): a proportional, larger type is easier than the monospaced one of the desktop */
+@media (max-width: 899px), (pointer: coarse) {
+  #text { font:17px/1.6 system-ui, "Segoe UI", sans-serif; max-width:40em; margin:12px auto; } /* about 70 letters a line on an upright tablet */
+  #preview { padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+}

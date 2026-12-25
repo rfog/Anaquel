@@ -1,0 +1,44 @@
+# Maintainer: rfog
+# Local package of Anaquel for Arch: builds the working tree this file lives in (Linux/packaging), no download.
+#   cd Linux/packaging && makepkg -si
+pkgname=anaquel
+pkgver=0.1
+pkgrel=1
+pkgdesc='Gestor de documentos indexados (clon de DEVONthink) para KDE: núcleo .NET y interfaz Qt6/KF6'
+arch=('x86_64')
+url='https://github.com/rfog/Anaquel'
+license=('GPL-3.0-or-later')
+depends=('dotnet-runtime-8.0' 'qt6-base' 'qt6-webengine' 'kio' 'kparts' 'kxmlgui' 'kcoreaddons' 'ki18n' 'kglobalaccel' 'okular')
+makedepends=('dotnet-sdk-8.0' 'cmake' 'ninja')
+optdepends=('rclone: carpetas de Drive en local (offline), si no usas otro cliente de sincronización'
+            'tesseract: OCR de PDF escaneados' 'tesseract-data-spa: OCR en español' 'tesseract-data-eng: OCR en inglés' 'poppler: pdftoppm para el OCR'
+            'imagemagick: carpetas de páginas escaneadas a un PDF (enderezar y comprimir)'
+            'libreoffice-fresh: leer .doc, .xls y .ppt' 'calibre: abrir libros con ebook-viewer y convertir a ePub'
+            'chromium: PDF desde HTML (o microsoft-edge / google-chrome)'
+            'ffmpeg: procesado de audio' 'libsecret: claves de IA en el llavero (secret-tool)'
+            'spectacle: captura de pantalla por región' 'xclip: texto seleccionado en X11')
+options=('!strip')
+
+_root="$startdir/../.."
+
+build() {
+    cd "$_root/Linux"
+    dotnet publish src/Anaquel.Core.Cli -c Release -o "$srcdir/core" --nologo
+    cmake -S shell -B "$srcdir/shell-build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$srcdir/shell-build"
+}
+
+package() {
+    install -d "$pkgdir/usr/lib/anaquel"
+    cp -a "$srcdir/core/." "$pkgdir/usr/lib/anaquel/"
+    install -d "$pkgdir/usr/bin"
+    printf '#!/bin/sh\nexec dotnet /usr/lib/anaquel/anaquel-core.dll "$@"\n' > "$pkgdir/usr/bin/anaquel-core"
+    chmod 755 "$pkgdir/usr/bin/anaquel-core"
+    DESTDIR="$pkgdir" cmake --install "$srcdir/shell-build"
+
+    # User services of the core, pointing at the packaged launcher
+    for unit in anaquel-monitor.service anaquel-offline.service anaquel-offline.timer anaquel-web.service; do
+        install -Dm644 "$_root/Linux/integration/$unit" "$pkgdir/usr/lib/systemd/user/$unit"
+        sed -i 's|%h/.local/bin/anaquel-core|/usr/bin/anaquel-core|' "$pkgdir/usr/lib/systemd/user/$unit"
+    done
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Anaquel.Search</RootNamespace>
+    <!-- The code uses "T?" annotations (copied from DeskPanel) but no flow analysis: annotations only, so no CS8632 and no null warnings -->
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Lucene.Net 4.8 is still labelled beta but is the de-facto stable line; all Lucene packages must share one version. -->
+    <PackageReference Include="Lucene.Net" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.Analysis.Common" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.Queries" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.QueryParser" Version="4.8.0-beta00017" />
+    <PackageReference Include="Lucene.Net.Highlighter" Version="4.8.0-beta00017" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <!-- Page rotation and extraction (PdfPages): the GDI build, the same package the app uses; Linux compiles the same source against the plain PDFsharp package -->
+    <PackageReference Include="PDFsharp" Version="6.1.1" />
+  </ItemGroup>
+</Project>

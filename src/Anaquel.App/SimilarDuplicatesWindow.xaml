@@ -1,0 +1,95 @@
+<Window x:Class="Anaquel.SimilarDuplicatesWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:Anaquel"
+        Title="Casi iguales" Width="1150" Height="700" MinWidth="780" MinHeight="440" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" MinWidth="160"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.ColumnSpan="3" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Busca documentos que tienen casi el mismo texto con otro nombre, retocados, en otro formato (PDF, ePub, Word…) o escaneados de nuevo. Compara el texto que ya guardan los índices (no lee los ficheros). La primera vez tarda (hay que leer el texto de cada documento); después solo se leen los nuevos o cambiados. Los sobrantes van a la Papelera y siempre se queda un documento de cada grupo."/>
+
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <TextBlock DockPanel.Dock="Top" Text="Dónde buscar (Ctrl o Mayús para elegir varios)" Margin="0,0,0,6" TextWrapping="Wrap"/>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <TextBlock Text="Cuánto tienen que parecerse:" Margin="0,0,0,4"/>
+                <ComboBox x:Name="LevelBox" Margin="0,0,0,8" ToolTip="Más tolerancia encuentra más versiones, pero también más avisos que no son copias">
+                    <ComboBoxItem Content="Casi idénticos (85 %)" Tag="0.85"/>
+                    <ComboBoxItem Content="Mismo texto con retoques (65 %)" Tag="0.65" IsSelected="True"/>
+                    <ComboBoxItem Content="Otro escaneado u otro formato (40 %)" Tag="0.40"/>
+                </ComboBox>
+                <Button x:Name="SearchButton" HorizontalContentAlignment="Left">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon x:Name="SearchIcon" Kind="FileCompare" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock x:Name="SearchText" Text="Buscar casi iguales" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <ListBox x:Name="ScopeList" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:ScopeItem}">
+                        <StackPanel Margin="2,3">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Info}" Foreground="Gray" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.Column="2">
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <ComboBox x:Name="KeepBox" Width="210" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip="Qué documento se conserva al seleccionar los sobrantes">
+                    <ComboBoxItem Content="Conservar el más grande" Tag="largest" IsSelected="True"/>
+                    <ComboBoxItem Content="Conservar el más reciente" Tag="newest"/>
+                    <ComboBoxItem Content="Conservar el más antiguo" Tag="oldest"/>
+                </ComboBox>
+                <Button x:Name="SelectExtrasButton" Margin="0,0,4,0" ToolTip="Seleccionar en cada grupo todos los documentos menos el que se conserva">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="CheckAll" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Seleccionar sobrantes" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="TrashButton" Margin="0,0,4,0" ToolTip="Enviar los seleccionados a la Papelera de reciclaje">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Enviar a la Papelera" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="OpenButton" Margin="0,0,4,0" ToolTip="Abrir el documento seleccionado para compararlo (también doble clic)">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="OpenInNew" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Abrir" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="RevealButton" ToolTip="Mostrar el documento seleccionado en el Explorador">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FolderOpenOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Mostrar en carpeta" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </WrapPanel>
+            <ListView x:Name="NearList" SelectionMode="Extended">
+                <ListView.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListView.GroupStyle>
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Documento" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Parecido" Width="70" DisplayMemberBinding="{Binding SimilarityText}"/>
+                        <GridViewColumn Header="Base" Width="100" DisplayMemberBinding="{Binding BaseName}"/>
+                        <GridViewColumn Header="Carpeta" Width="300" DisplayMemberBinding="{Binding Folder}"/>
+                        <GridViewColumn Header="Tamaño" Width="80" DisplayMemberBinding="{Binding SizeText}"/>
+                        <GridViewColumn Header="Modificado" Width="120" DisplayMemberBinding="{Binding DateText}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0">
+            <ProgressBar x:Name="Progress" DockPanel.Dock="Right" Width="160" Height="8" Visibility="Collapsed" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusText" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+    </Grid>
+</Window>

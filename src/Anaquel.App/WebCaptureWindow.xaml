@@ -1,0 +1,19 @@
+<Window x:Class="Anaquel.WebCaptureWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Guardar una página web" Width="640" SizeToContent="Height" MinWidth="460" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResizeWithGrip">
+    <StackPanel Margin="16">
+        <TextBlock Text="Dirección de la página" Margin="0,0,0,6"/>
+        <TextBox x:Name="UrlBox" materialDesign:HintAssist.Hint="https://…" ToolTip="Pega aquí la dirección; si el portapapeles tiene una, se rellena sola"/>
+        <TextBlock Text="Se guarda el artículo limpio (sin menús ni anuncios) en el Inbox, y una copia en la caché." Foreground="Gray" TextWrapping="Wrap" Margin="0,8,0,10"/>
+        <CheckBox x:Name="PdfBox" Content="PDF" IsChecked="True" Margin="0,0,0,2"/>
+        <CheckBox x:Name="MarkdownBox" Content="Markdown (.md), con la dirección y la fecha de captura" IsChecked="True" Margin="0,0,0,10"/>
+        <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,0,6"/>
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CaptureButton" Content="Guardar" Padding="14,3" Margin="0,0,4,0" IsDefault="True"/>
+            <Button x:Name="CloseButton" Content="Cerrar" Padding="14,3" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

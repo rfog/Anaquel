@@ -1,0 +1,7 @@
+#!/bin/sh
+# Bound to a KDE shortcut: pick a screen region, the PNG goes to the Anaquel Inbox, and a notification says how it went
+if out=$("$HOME/.local/bin/anaquel-core" screenshot 2>&1); then
+  notify-send -a Anaquel -i camera-photo "Captura guardada en el Inbox" "$(basename "${out#*: }")"
+else
+  notify-send -a Anaquel -i dialog-information "Anaquel: sin captura" "$out"
+fi

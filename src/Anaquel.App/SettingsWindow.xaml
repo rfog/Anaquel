@@ -1,0 +1,698 @@
+<Window x:Class="Anaquel.SettingsWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Anaquel"
+        Title="Configuración" Width="860" Height="620" MinWidth="640" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="OkButton" Content="Aceptar" IsDefault="True" Padding="14,3" MinWidth="90" Margin="0,0,6,0"/>
+            <Button x:Name="CancelButton" Content="Cancelar" IsCancel="True" Padding="14,3" MinWidth="90"/>
+        </StackPanel>
+        <Border x:Name="MovePrompt" DockPanel.Dock="Bottom" Visibility="Collapsed" Background="{DynamicResource AnaquelChrome}" BorderBrush="{DynamicResource AnaquelDivider}" BorderThickness="1" Padding="10" Margin="0,10,0,0">
+            <StackPanel>
+                <TextBlock x:Name="MoveText" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="MoveYesButton" Content="Mover los índices" Padding="12,3" Margin="0,0,6,0"/>
+                    <Button x:Name="MoveNoButton" Content="No mover (reindexar después)" Padding="12,3" Margin="0,0,6,0"/>
+                    <Button x:Name="MoveBackButton" Content="Volver" Padding="12,3"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="BusyText" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,10,0,0" FontWeight="SemiBold" Foreground="#2A5E9E"/>
+        <TabControl x:Name="Tabs" TabStripPlacement="Left" Style="{StaticResource MaterialDesignNavigationRailTabControl}">
+            <TabControl.ItemContainerStyle>
+                <!-- A plain list-like tab: the Material rail item reserves room for an icon and clips the text of a label-only tab -->
+                <Style TargetType="TabItem">
+                    <Setter Property="Width" Value="140"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="Bd" Padding="12,7" Margin="0,1" CornerRadius="6" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                                    <ContentPresenter x:Name="Hp" ContentSource="Header" HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.FontSize="13"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AnaquelDivider}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                        <Setter TargetName="Hp" Property="TextElement.Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                        <Setter TargetName="Hp" Property="TextElement.FontWeight" Value="SemiBold"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.ItemContainerStyle>
+            <TabItem x:Name="GeneralTab" Header="General">
+                <StackPanel Margin="14">
+                    <CheckBox x:Name="CloseToTrayBox" Margin="0,0,0,10"
+                              Content="Al cerrar la ventana, seguir en la bandeja del sistema (el monitor de la carpeta sigue funcionando)"/>
+                    <CheckBox x:Name="StartWithWindowsBox" Margin="0,0,0,10"
+                              Content="Iniciar Anaquel con Windows, en segundo plano"/>
+                    <CheckBox x:Name="SuggestBox" Margin="0,0,0,18"
+                              Content="Al mover o copiar, sugerir carpetas por parecido con el documento (necesita los índices al día)"/>
+                    <TextBlock Text="Atajo global para mostrar u ocultar Anaquel desde cualquier programa:" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="HotkeyBox" IsReadOnly="True" Padding="4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="HotkeyWarn" Grid.Column="1" Foreground="#B25000" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <TextBlock Foreground="Gray" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Text="Haz clic en la casilla y pulsa la combinación. Para salir del todo, usa «Salir» en el icono de la bandeja."/>
+                    <TextBlock Text="Carpeta de caché: recibe una copia de PDF de feeds, resúmenes y resultados de audio:" Margin="0,18,0,6"/>
+                    <DockPanel>
+                        <Button x:Name="CacheClearButton" DockPanel.Dock="Right" Content="Desactivar" Padding="10,3" Margin="4,0,0,0"/>
+                        <Button x:Name="CacheChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                        <TextBox x:Name="CacheBox" IsReadOnly="True" Padding="4"/>
+                    </DockPanel>
+                    <TextBlock Text="Carpeta del Inbox (si la cambias, se te ofrece mover lo que contiene):" Margin="0,18,0,6"/>
+                    <DockPanel>
+                        <Button x:Name="InboxDefaultButton" DockPanel.Dock="Right" Content="Por defecto" Padding="10,3" Margin="4,0,0,0"/>
+                        <Button x:Name="InboxChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                        <TextBox x:Name="InboxBox" IsReadOnly="True" Padding="4"/>
+                    </DockPanel>
+                    <TextBlock Text="Carpeta monitorizada (todo lo que caiga en ella se mueve al Inbox cuando termina de copiarse o descargarse; debe estar fuera del Inbox):" TextWrapping="Wrap" Margin="0,18,0,6"/>
+                    <DockPanel>
+                        <Button x:Name="ClearWatchButton" DockPanel.Dock="Right" Content="Quitar" Padding="10,3" Margin="4,0,0,0"/>
+                        <Button x:Name="ChooseWatchButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                        <TextBox x:Name="WatchBox" IsReadOnly="True" Padding="4"/>
+                    </DockPanel>
+                    <TextBlock x:Name="WatchHint" Foreground="Gray" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem x:Name="FeedsTab" Header="Feeds">
+                <DockPanel Margin="14">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <TextBlock Text="Los PDF de los artículos se guardan en:" FontWeight="SemiBold"/>
+                        <DockPanel Margin="0,4,0,10">
+                            <Button x:Name="FeedPdfInboxButton" DockPanel.Dock="Right" Content="Inbox" Padding="10,3" Margin="4,0,0,0"/>
+                            <Button x:Name="FeedPdfChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="FeedPdfBox" IsReadOnly="True" Padding="4"/>
+                        </DockPanel>
+                        <CheckBox x:Name="FeedOldestBox" Margin="0,0,0,10">
+                            <TextBlock TextWrapping="Wrap" Text="Mostrar las entradas de la más antigua a la más reciente. En la lista: J baja, K sube y W descarga el artículo completo."/>
+                        </CheckBox>
+                        <CheckBox x:Name="FeedAutoReadBox" Margin="0,0,0,10">
+                            <TextBlock TextWrapping="Wrap" Text="Marcar como leída la entrada que dejo al pasar a la siguiente con J (o con Espacio)"/>
+                        </CheckBox>
+                        <TextBlock Text="Estilo adicional (se aplica después del estilo del perfil, así que prevalece). Los estilos propios se guardan en la carpeta css de la configuración compartida, para usarlos en todos los equipos:" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <DockPanel Margin="0,4,0,0">
+                            <Button x:Name="FeedCssFolderButton" DockPanel.Dock="Right" Content="Abrir carpeta de estilos" Padding="10,3" Margin="6,0,0,0"/>
+                            <ComboBox x:Name="FeedCssBox"/>
+                        </DockPanel>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0" Width="150">
+                        <Button x:Name="FeedAddButton" Content="Añadir…" Padding="8,3" Margin="0,0,0,4"/>
+                        <Button x:Name="FeedEditButton" Content="Editar…" Padding="8,3" Margin="0,0,0,4"/>
+                        <Button x:Name="FeedRemoveButton" Content="Quitar" Padding="8,3" Margin="0,0,0,12"/>
+                        <Button x:Name="FeedImportButton" Content="Importar de DeskPanel…" Padding="8,3"/>
+                    </StackPanel>
+                    <ListView x:Name="FeedSourcesList" SelectionMode="Single">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Nombre" Width="170" DisplayMemberBinding="{Binding Name}"/>
+                                <GridViewColumn Header="Dirección" Width="400" DisplayMemberBinding="{Binding Url}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="ThemeTab" Header="Apariencia">
+                <StackPanel Margin="14">
+                    <TextBlock Text="Los cambios se ven al momento; se guardan con Aceptar." Foreground="Gray" Margin="0,0,0,10"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="260"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Tema base" VerticalAlignment="Center" Margin="0,6"/>
+                        <ComboBox x:Name="ThemeBaseBox" Grid.Column="1" Margin="0,6">
+                            <ComboBoxItem Content="Claro" Tag="Light"/>
+                            <ComboBoxItem Content="Oscuro" Tag="Dark"/>
+                            <ComboBoxItem Content="El de Windows" Tag="System"/>
+                        </ComboBox>
+                        <TextBlock Grid.Row="1" Text="Color principal" VerticalAlignment="Center" Margin="0,6"/>
+                        <ComboBox x:Name="ThemePrimaryBox" Grid.Row="1" Grid.Column="1" Margin="0,6"/>
+                        <TextBlock Grid.Row="2" Text="Color secundario" VerticalAlignment="Center" Margin="0,6"/>
+                        <ComboBox x:Name="ThemeSecondaryBox" Grid.Row="2" Grid.Column="1" Margin="0,6"/>
+                        <TextBlock Grid.Row="3" Text="Contraste" VerticalAlignment="Center" Margin="0,6"/>
+                        <ComboBox x:Name="ThemeContrastBox" Grid.Row="3" Grid.Column="1" Margin="0,6">
+                            <ComboBoxItem Content="Normal" Tag="Normal"/>
+                            <ComboBoxItem Content="Alto (texto más legible)" Tag="High"/>
+                        </ComboBox>
+                        <TextBlock Grid.Row="4" Text="Fuente" VerticalAlignment="Center" Margin="0,6"/>
+                        <ComboBox x:Name="ThemeFontBox" Grid.Row="4" Grid.Column="1" Margin="0,6"/>
+                        <TextBlock Grid.Row="5" Text="Tamaño de letra" VerticalAlignment="Center" Margin="0,6"/>
+                        <ComboBox x:Name="ThemeSizeBox" Grid.Row="5" Grid.Column="1" Margin="0,6"/>
+                    </Grid>
+                    <Button x:Name="ThemeResetButton" Content="Valores por defecto" HorizontalAlignment="Left" Padding="10,3" Margin="0,14,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem x:Name="MarkdownTab" Header="Markdown">
+                <DockPanel Margin="14">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Estilo (CSS) con el que se muestran los documentos Markdown (.md) en la vista previa. Si no lo tocas, se usa el de serie, que mejora solo con las versiones nuevas. Los cambios se aplican con Aceptar."/>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button x:Name="MarkdownCssResetButton" Content="Restaurar el de serie" Padding="10,3"/>
+                        <TextBlock x:Name="MarkdownCssState" Foreground="Gray" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <TextBox x:Name="MarkdownCssBox" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" FontFamily="Consolas" FontSize="13"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MinHeight="200"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="AudioTab" Header="Audio">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock Text="Carpeta de entrada de los audios (los resultados se guardan en el Inbox):" Margin="0,0,0,6"/>
+                        <DockPanel>
+                            <Button x:Name="AudioClearButton" DockPanel.Dock="Right" Content="Quitar" Padding="10,3" Margin="4,0,0,0"/>
+                            <Button x:Name="AudioChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="AudioFolderBox" IsReadOnly="True" Padding="4"/>
+                        </DockPanel>
+                        <TextBlock Text="Carpeta de audio procesado (opcional): el audio limpio también se guarda aquí y de ella sale la numeración:" Margin="0,12,0,6" TextWrapping="Wrap"/>
+                        <DockPanel>
+                            <Button x:Name="AudioProcessedClearButton" DockPanel.Dock="Right" Content="Quitar" Padding="10,3" Margin="4,0,0,0"/>
+                            <Button x:Name="AudioProcessedChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="AudioProcessedBox" IsReadOnly="True" Padding="4"/>
+                        </DockPanel>
+                        <TextBlock Foreground="Gray" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="Antes de procesar, un audio cuyo nombre no empieza por un número se renombra a «{siguiente} - nombre», siendo siguiente el mayor número que empiece algún fichero de esa carpeta (subcarpetas incluidas). Solo con la limpieza de ruido activada."/>
+                        <CheckBox x:Name="AudioCleanBox" Content="Quitar ruido (DeepFilterNet3) y guardar el audio limpio en m4a" Margin="0,12,0,4"/>
+                        <CheckBox x:Name="AudioTranscribeBox" Content="Transcribir (Whisper) y guardar el .txt" Margin="0,0,0,4"/>
+                        <CheckBox x:Name="AudioSummarizeBox" Content="Resumir con la IA configurada y guardar el .md" Margin="0,0,0,4"/>
+                        <CheckBox x:Name="AudioCacheCleanBox" Content="Copiar también el audio limpio a la caché (es el fichero grande)" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="AudioNoteTranscribeBox" Content="Notas de audio (botón del micrófono): transcribirlas con Whisper y guardar el .md junto al audio" Margin="0,0,0,4"/>
+                        <CheckBox x:Name="AudioNoteSummarizeBox" Content="… y poner también un resumen hecho con la IA configurada" Margin="22,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Idioma del audio" VerticalAlignment="Center" Margin="0,4"/>
+                            <TextBox x:Name="AudioLangBox" Grid.Column="1" Width="80" HorizontalAlignment="Left" Padding="4" Margin="0,4" ToolTip="Código de idioma de Whisper: es, en, fr…"/>
+                            <TextBlock Grid.Row="1" Text="Modelo de Whisper" VerticalAlignment="Center" Margin="0,4"/>
+                            <TextBox x:Name="AudioModelBox" Grid.Row="1" Grid.Column="1" Padding="4" Margin="0,4"/>
+                            <TextBlock Grid.Row="2" Text="Carpeta de herramientas" VerticalAlignment="Center" Margin="0,4"/>
+                            <TextBox x:Name="AudioToolsBox" Grid.Row="2" Grid.Column="1" Padding="4" Margin="0,4" ToolTip="Vacía = la de Anaquel, luego la de DeskPanel y luego el PATH"/>
+                        </Grid>
+                        <TextBlock x:Name="AudioToolsStatus" Margin="0,8,0,4" TextWrapping="Wrap"/>
+                        <WrapPanel>
+                            <Button x:Name="AudioCheckButton" Content="Comprobar herramientas" Padding="10,3" Margin="0,0,4,0"/>
+                            <Button x:Name="AudioInstallButton" Content="Descargar herramientas…" Padding="10,3" Margin="0,0,4,0"/>
+                        </WrapPanel>
+                        <TextBlock Text="Prompt del resumen ({texto}, {idioma} y {origen} se sustituyen):" Margin="0,14,0,4"/>
+                        <TextBox x:Name="AudioPromptBox" AcceptsReturn="True" TextWrapping="Wrap" Height="190" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"/>
+                        <Button x:Name="AudioPromptResetButton" Content="Restaurar el prompt de serie" HorizontalAlignment="Left" Padding="10,3" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="AiTab" Header="IA">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock Text="Modelo de lenguaje para resumir y traducir los artículos de los feeds" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Proveedor" VerticalAlignment="Center" Margin="0,4"/>
+                            <ComboBox x:Name="ProviderBox" Grid.Column="1" Margin="0,4" Width="220" HorizontalAlignment="Left">
+                                <ComboBoxItem Content="LM Studio (local)" Tag="LmStudio"/>
+                                <ComboBoxItem Content="Gemini" Tag="Gemini"/>
+                                <ComboBoxItem Content="Claude" Tag="Claude"/>
+                            </ComboBox>
+                            <TextBlock x:Name="LmUrlLabel" Grid.Row="1" Text="Dirección del servidor" VerticalAlignment="Center" Margin="0,4"/>
+                            <TextBox x:Name="LmUrlBox" Grid.Row="1" Grid.Column="1" Padding="4" Margin="0,4"/>
+                            <TextBlock x:Name="KeyLabel" Grid.Row="2" Text="Clave de API" VerticalAlignment="Center" Margin="0,4"/>
+                            <PasswordBox x:Name="KeyBox" Grid.Row="2" Grid.Column="1" Padding="4" Margin="0,4"/>
+                            <Button x:Name="RemoveKeyButton" Grid.Row="2" Grid.Column="2" Content="Quitar la guardada" Padding="8,3" Margin="6,4,0,4"/>
+                            <TextBlock x:Name="KeyHint" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Foreground="Gray" FontSize="11" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="4" Text="Modelo" VerticalAlignment="Center" Margin="0,4"/>
+                            <ComboBox x:Name="ModelBox" Grid.Row="4" Grid.Column="1" IsEditable="True" Margin="0,4"/>
+                            <Button x:Name="ListModelsButton" Grid.Row="4" Grid.Column="2" Content="Listar modelos" Padding="8,3" Margin="6,4,0,4"/>
+                            <TextBlock Grid.Row="5" Text="Temperatura / idioma" VerticalAlignment="Center" Margin="0,4"/>
+                            <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                                <TextBox x:Name="TempBox" Width="60" Padding="4" ToolTip="0 = más literal, 1 = más creativo"/>
+                                <TextBlock Text="  Idioma de los resúmenes:" VerticalAlignment="Center"/>
+                                <TextBox x:Name="LangBox" Width="120" Padding="4" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="AiStatus" Foreground="Gray" Margin="0,6,0,10" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Un modelo distinto para cada tarea" FontWeight="SemiBold" Margin="0,4,0,2"/>
+                        <TextBlock Foreground="Gray" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Text="Por defecto todo usa el modelo de arriba. Aquí puedes elegir otro para una tarea (por ejemplo uno local para traducir y uno en la nube para preguntar). La lista trae el modelo elegido de cada proveedor, todos los de LM Studio y los que añadas a mano. Si el elegido no responde, se usa el de por defecto (preguntando antes si está marcada la casilla de abajo) y se avisa en el registro."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Resumir (feeds, documentos, audios)" VerticalAlignment="Center" Margin="0,3"/>
+                            <ComboBox x:Name="TaskSummaryBox" Grid.Column="1" Margin="0,3" DisplayMemberPath="Label" SelectedValuePath="Spec"/>
+                            <TextBlock Grid.Row="1" Text="Traducir (feeds y documentos)" VerticalAlignment="Center" Margin="0,3"/>
+                            <ComboBox x:Name="TaskTranslateBox" Grid.Row="1" Grid.Column="1" Margin="0,3" DisplayMemberPath="Label" SelectedValuePath="Spec"/>
+                            <TextBlock Grid.Row="2" Text="Preguntar a tus documentos" VerticalAlignment="Center" Margin="0,3"/>
+                            <ComboBox x:Name="TaskAskBox" Grid.Row="2" Grid.Column="1" Margin="0,3" DisplayMemberPath="Label" SelectedValuePath="Spec"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button x:Name="RefreshLocalButton" Content="Actualizar los modelos de LM Studio" Padding="8,3" ToolTip="Pregunta a LM Studio (o a LM Link) qué modelos tiene ahora"/>
+                            <Button x:Name="AddModelButton" Content="Añadir otro modelo…" Padding="8,3" Margin="6,0,0,0" ToolTip="Añade a la lista un modelo concreto de cualquier proveedor"/>
+                        </StackPanel>
+                        <CheckBox x:Name="LmNativeApiBox" Content="LM Studio: usar su API propia (aplica el razonamiento de cada tarea y avisa si una respuesta se corta)" Margin="0,8,0,0"
+                                  ToolTip="Desmárcalo si el servidor no es LM Studio (Ollama u otro compatible con OpenAI). Los parámetros por modelo (Gemma 4, gpt-oss) vienen puestos; se cambian en LmStudioProfiles de config.json"/>
+                        <CheckBox x:Name="AskBeforeFallbackBox" Content="Preguntar antes de pasar al modelo por defecto cuando el de la tarea no responde" Margin="0,8,0,0"
+                                  ToolTip="Útil si el de por defecto es de pago: si el local falla, decides si seguir con él o dejarlo"/>
+                        <TextBlock x:Name="TaskStatus" Foreground="Gray" Margin="0,6,0,12" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Los resúmenes (.md) se guardan en:" FontWeight="SemiBold"/>
+                        <DockPanel Margin="0,4,0,12">
+                            <Button x:Name="SummaryInboxButton" DockPanel.Dock="Right" Content="Inbox" Padding="10,3" Margin="4,0,0,0"/>
+                            <Button x:Name="SummaryChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="SummaryFolderBox" IsReadOnly="True" Padding="4"/>
+                        </DockPanel>
+
+                        <Expander Header="Prompt del resumen" Margin="0,0,0,6">
+                            <StackPanel Margin="0,6,0,0">
+                                <TextBlock Foreground="Gray" FontSize="11" TextWrapping="Wrap" Text="Marcadores: {texto} (el artículo), {titulo}, {url}, {fuente} e {idioma}. Si falta {texto}, se añade al final."/>
+                                <TextBox x:Name="SummaryPromptBox" AcceptsReturn="True" TextWrapping="Wrap" Height="170" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,4"/>
+                                <Button x:Name="RestoreSummaryPromptButton" Content="Restaurar el de serie" HorizontalAlignment="Left" Padding="8,3"/>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="Prompt de la traducción">
+                            <StackPanel Margin="0,6,0,0">
+                                <TextBlock Foreground="Gray" FontSize="11" TextWrapping="Wrap" Text="Marcadores: {segmentos} (el array JSON que se traduce), {n} (cuántos) e {idioma} (el original). La respuesta tiene que seguir siendo un array JSON del mismo tamaño: así la traducción vuelve a la página sin tocar imágenes ni enlaces."/>
+                                <TextBox x:Name="TranslationPromptBox" AcceptsReturn="True" TextWrapping="Wrap" Height="170" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,4"/>
+                                <Button x:Name="RestoreTranslationPromptButton" Content="Restaurar el de serie" HorizontalAlignment="Left" Padding="8,3"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="KeysTab" Header="Atajos">
+                <StackPanel Margin="14">
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="Haz clic en una casilla y pulsa la combinación que quieras (con al menos un modificador). Los cinco primeros valen dentro de Anaquel; las dos capturas, en todo Windows."/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Mover a una carpeta" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="MoveBox" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="MoveWarn" Grid.Column="2" Foreground="#B25000" Margin="10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="1" Text="Copiar a una carpeta" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="CopyBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="CopyWarn" Grid.Row="1" Grid.Column="2" Foreground="#B25000" Margin="10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="2" Text="Ir a una carpeta" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="GoBox" Grid.Row="2" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="GoWarn" Grid.Row="2" Grid.Column="2" Foreground="#B25000" Margin="10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="3" Text="Deshacer lo último movido o copiado" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="UndoBox" Grid.Row="3" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="UndoWarn" Grid.Row="3" Grid.Column="2" Foreground="#B25000" Margin="10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="4" Text="Salir de Anaquel del todo" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="QuitBox" Grid.Row="4" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="QuitWarn" Grid.Row="4" Grid.Column="2" Foreground="#B25000" Margin="10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="5" Text="Captura rápida (en todo Windows)" VerticalAlignment="Center" Margin="0,14,0,4" ToolTip="Guarda en el Inbox el texto seleccionado en cualquier programa (o lo que haya en el portapapeles) como nota, o una imagen del portapapeles como PNG"/>
+                        <TextBox x:Name="CaptureBox" Grid.Row="5" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,14,0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="CaptureWarn" Grid.Row="5" Grid.Column="2" Foreground="#B25000" Margin="10,14,10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="6" Text="Captura de pantalla (en todo Windows)" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="ShotBox" Grid.Row="6" Grid.Column="1" IsReadOnly="True" Padding="4" Margin="0,4" IsReadOnlyCaretVisible="False"/>
+                        <TextBlock x:Name="ShotWarn" Grid.Row="6" Grid.Column="2" Foreground="#B25000" Margin="10,4" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Button x:Name="ResetKeysButton" Content="Restaurar los atajos por defecto" HorizontalAlignment="Left" Padding="10,3" Margin="0,14,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem x:Name="RulesTab" Header="Reglas">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock FontWeight="SemiBold" Text="Reglas automáticas" Margin="0,0,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="Cada regla mira unos ficheros (por tipo, nombre, contenido, tamaño o antigüedad) y hace algo con ellos: moverlos, copiarlos o renombrarlos. El botón «Ejecutar reglas» las aplica a lo que tengas seleccionado; las marcadas como automáticas también se aplican solas a lo que llega al Inbox (no a lo que ya estaba). Se prueban en el orden de la lista y, si una no es «final», las siguientes siguen viendo el fichero. Todo queda en el registro y los movimientos se pueden deshacer."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="210"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel>
+                                <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                    <Button x:Name="RuleAddButton" Content="Nueva" Padding="8,2" Margin="0,0,4,4"/>
+                                    <Button x:Name="RuleRemoveButton" Content="Quitar" Padding="8,2" Margin="0,0,4,4"/>
+                                    <Button x:Name="RuleUpButton" Content="Subir" Padding="8,2" Margin="0,0,4,4"/>
+                                    <Button x:Name="RuleDownButton" Content="Bajar" Padding="8,2" Margin="0,0,4,4"/>
+                                </WrapPanel>
+                                <ListBox x:Name="RulesList" MinHeight="150" MaxHeight="260">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip="Regla activa"/>
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                            <StackPanel x:Name="RuleForm" Grid.Column="2" IsEnabled="False">
+                                <TextBlock Text="Nombre" Margin="0,0,0,2"/>
+                                <TextBox x:Name="RuleNameBox" Padding="4"/>
+                                <CheckBox x:Name="RuleAutoBox" Margin="0,8,0,0">
+                                    <TextBlock TextWrapping="Wrap" Text="Aplicarla automáticamente a lo que llegue al Inbox"/>
+                                </CheckBox>
+                                <TextBlock FontWeight="SemiBold" Text="Si el fichero cumple todo esto" Margin="0,12,0,4"/>
+                                <TextBlock Text="Tipos (separados por comas):" Margin="0,0,0,2"/>
+                                <TextBox x:Name="RuleExtBox" Padding="4" ToolTip="Por ejemplo: pdf, docx"/>
+                                <TextBlock Text="El nombre contiene (cualquiera de estas palabras):" Margin="0,6,0,2"/>
+                                <TextBox x:Name="RuleNameContainsBox" Padding="4" ToolTip="Por ejemplo: factura, recibo. No distingue mayúsculas ni acentos"/>
+                                <TextBlock Text="El nombre cumple la expresión regular:" Margin="0,6,0,2"/>
+                                <TextBox x:Name="RuleRegexBox" Padding="4" FontFamily="Consolas" ToolTip="Por ejemplo: ^\d{4}-"/>
+                                <TextBlock Text="El texto contiene (cualquiera de estas expresiones, separadas por comas):" Margin="0,6,0,2"/>
+                                <TextBox x:Name="RuleContentBox" Padding="4" ToolTip="Se mira el texto del fichero (del índice si está al día). Por ejemplo: IBAN, número de factura"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="Tamaño ≥" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox x:Name="RuleMinBox" Width="60" Padding="3" HorizontalContentAlignment="Right"/>
+                                    <TextBlock Text="KB   ≤" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                                    <TextBox x:Name="RuleMaxBox" Width="60" Padding="3" HorizontalContentAlignment="Right"/>
+                                    <TextBlock Text="KB   Creado hace más de" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                                    <TextBox x:Name="RuleAgeBox" Width="50" Padding="3" HorizontalContentAlignment="Right"/>
+                                    <TextBlock Text="días" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="Entonces" Margin="0,12,0,4"/>
+                                <ComboBox x:Name="RuleActionBox" Width="300" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="Mover a una carpeta" Tag="Move"/>
+                                    <ComboBoxItem Content="Copiar a una carpeta" Tag="Copy"/>
+                                    <ComboBoxItem Content="Renombrar" Tag="Rename"/>
+                                    <ComboBoxItem Content="Crear un PDF con texto (OCR); el original se queda" Tag="Ocr"/>
+                                    <ComboBoxItem Content="Crear un resumen con la IA (.md); el original se queda" Tag="Summarize"/>
+                                    <ComboBoxItem Content="Crear una traducción al español con el mismo formato (el resto, PDF); el original se queda" Tag="Translate"/>
+                                    <ComboBoxItem Content="Transcribir un audio (.md con Whisper); el original se queda" Tag="Transcribe"/>
+                                </ComboBox>
+                                <StackPanel x:Name="RuleDestPanel">
+                                    <TextBlock x:Name="RuleDestLabel" Text="Carpeta de destino:" Margin="0,6,0,2"/>
+                                    <DockPanel>
+                                        <Button x:Name="RuleDestChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                                        <TextBox x:Name="RuleDestBox" Padding="4"/>
+                                    </DockPanel>
+                                </StackPanel>
+                                <StackPanel x:Name="RuleRenamePanel" Visibility="Collapsed">
+                                    <TextBlock Text="Nombre nuevo (la extensión se conserva):" Margin="0,6,0,2"/>
+                                    <TextBox x:Name="RuleRenameBox" Padding="4"/>
+                                </StackPanel>
+                                <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Text="Se pueden usar {yyyy} {yy} {MM} {dd} (fecha de creación del fichero), {name} (nombre sin extensión), {ext} y {parent} (carpeta donde está). En la carpeta también un alias, como {Nube}/Facturas/{yyyy}."/>
+                                <CheckBox x:Name="RuleStopBox" Margin="0,8,0,0">
+                                    <TextBlock TextWrapping="Wrap" Text="Regla final: si se aplica, no se prueban las siguientes con ese fichero"/>
+                                </CheckBox>
+                                <TextBlock x:Name="RulePreviewLine" Foreground="Gray" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Separator Margin="0,18,0,12"/>
+                        <TextBlock Text="Al final de todas las reglas" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock FontWeight="SemiBold" Text="Archivar por fecha" Margin="0,0,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="El botón «Ejecutar reglas» de la barra superior mueve los ficheros seleccionados a la carpeta de abajo, dentro de «subcarpeta\año\mes» según su fecha de creación. Se puede deshacer con «Deshacer»."/>
+                        <TextBlock Text="Carpeta de una de tus bases:" Margin="0,0,0,6"/>
+                        <DockPanel>
+                            <Button x:Name="RuleClearButton" DockPanel.Dock="Right" Content="Quitar" Padding="10,3" Margin="4,0,0,0"/>
+                            <Button x:Name="RuleChooseButton" DockPanel.Dock="Right" Content="Elegir…" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="RuleFolderBox" IsReadOnly="True" Padding="4"/>
+                        </DockPanel>
+                        <TextBlock Text="Subcarpeta:" Margin="0,12,0,6"/>
+                        <TextBox x:Name="RuleSubfolderBox" Width="220" HorizontalAlignment="Left" Padding="4"/>
+                        <TextBlock x:Name="RulePreviewText" Foreground="Gray" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="OcrTab" Header="OCR">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock FontWeight="SemiBold" Text="Reconocimiento de texto (OCR)" Margin="0,0,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="Usa el motor de Windows, sin programas extra. El botón «OCR» de la barra reconoce el texto de los PDF escaneados y las imágenes seleccionados. Para cada documento se prueban los idiomas activos en su primera página y se queda el que mejor encaja. Cada idioma activo añade una lectura más por documento y los parecidos (español, portugués, italiano) se confunden más, por eso solo caben tres a la vez; para un documento suelto en otro idioma usa «OCR en un idioma concreto» en el menú del botón derecho."/>
+                        <TextBlock x:Name="OcrLanguagesTitle" Text="Idiomas activos (como máximo 3 a la vez):" Margin="0,0,0,6"/>
+                        <StackPanel x:Name="OcrLanguageList" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="OcrStatusText" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="Gray"/>
+                        <CheckBox x:Name="OcrAutoBox" Margin="0,16,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="Reconocer automáticamente los PDF sin texto al actualizar los índices (lento: segundos por página)"/>
+                        </CheckBox>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <TextBlock Text="Máximo de páginas por PDF (0 = todas):" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="OcrMaxPagesBox" Width="70" HorizontalContentAlignment="Right"/>
+                        </StackPanel>
+
+                        <TextBlock FontWeight="SemiBold" Text="PDF de una carpeta de páginas escaneadas" Margin="0,22,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="«OCR a PDF» sin ficheros seleccionados, en una carpeta que es casi toda imágenes, crea un único PDF. El texto se guarda aparte del fondo (máscara de 1 bit a toda resolución), por eso ocupa una fracción del original y se ve nítido; estos ajustes controlan el resultado."/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Grosor del texto:" Width="190" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="OcrThicknessBox" Width="260">
+                                <ComboBoxItem Content="Fino (más delgado que el impreso)"/>
+                                <ComboBoxItem Content="Normal (el del impreso)"/>
+                                <ComboBoxItem Content="Grueso (más oscuro, aguanta mejor un original débil)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Calidad del fondo y las imágenes:" Width="190" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="OcrBackgroundBox" Width="260">
+                                <ComboBoxItem Content="Compacta (el archivo más pequeño)"/>
+                                <ComboBoxItem Content="Normal"/>
+                                <ComboBoxItem Content="Fina (fondo y fotos más nítidos)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <CheckBox x:Name="OcrSpecksBox" Content="Quitar motas y ruido del texto" Margin="0,4,0,0"
+                                  ToolTip="Elimina las manchas pequeñas y claras (polvo, grano del papel). Los puntos y acentos se conservan."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="SyncTab" Header="Sincronizar">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock FontWeight="SemiBold" Text="Configuración compartida entre equipos" Margin="0,0,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="Las bases, favoritos, búsquedas guardadas, feeds, reglas, audio, OCR y límites se guardan en un fichero de una carpeta sincronizada (Synology Drive, Google Drive…) para tenerlos iguales en todos los equipos. Las rutas se escriben con alias ({Nube}/Documentos) y cada equipo dice dónde está cada alias. Los índices, el Inbox, los atajos, el aspecto, la conexión con la IA (proveedor, modelo y URL) y las claves de API siguen siendo de cada equipo."/>
+                        <TextBlock Text="Carpeta compartida (vacía = no compartir):" Margin="0,0,0,4"/>
+                        <DockPanel>
+                            <Button x:Name="SyncChooseButton" Content="Elegir…" DockPanel.Dock="Right" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="SyncFolderBox"/>
+                        </DockPanel>
+                        <TextBlock Text="Alias de carpetas de este equipo (uno por línea: Alias = carpeta):" Margin="0,14,0,4"/>
+                        <TextBox x:Name="SyncRootsBox" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="90" FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 ToolTip="Por ejemplo:  Nube = D:\Nube   (las rutas de la configuración compartida se escriben como {Nube}/Carpeta)"/>
+                        <TextBlock x:Name="SyncStatusText" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        <TextBlock FontWeight="SemiBold" Text="Datos auxiliares" Margin="0,22,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,8"
+                                   Text="Anaquel recuerda la página de lectura de los últimos 100 PDF del Inbox y las relaciones entre documentos (de qué original viene cada resumen, traducción…). Si borras ficheros fuera de Anaquel quedan entradas sobrantes: este botón las quita. Antes de borrar te dice cuántas son. No toca nada de carpetas que no estén disponibles en este equipo."/>
+                        <Button x:Name="CleanOrphansButton" Content="Limpiar datos huérfanos…" HorizontalAlignment="Left" Padding="12,4"/>
+                        <TextBlock x:Name="CleanOrphansText" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="DevonthinkTab" Header="DEVONthink">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock FontWeight="SemiBold" Text="DEVONthink del Mac, por la red" Margin="0,0,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="Muestra en el árbol, debajo del Inbox, las bases y grupos del DEVONthink de tu Mac, y deja buscar en ellas y leer el texto de sus documentos. Solo lee: nada de lo que hace Anaquel con ficheros llega a DEVONthink. El Mac debe estar encendido y despierto, con DEVONthink abierto y su servidor MCP activado (en los ajustes de DEVONthink). La conexión no va cifrada: úsala solo en tu red de casa o por la VPN, nunca abriendo el puerto a internet."/>
+                        <CheckBox x:Name="DtEnabledBox" Content="Mostrar la rama «DEVONthink» en el árbol"/>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <TextBlock Text="Nombre o IP del Mac:" VerticalAlignment="Center"/>
+                            <TextBox x:Name="DtHostBox" Grid.Column="1" Margin="0,4" ToolTip="Por ejemplo 192.168.1.20 o mimac.local (o su IP en la VPN)"/>
+                            <TextBlock Grid.Row="1" Text="Puerto:" VerticalAlignment="Center"/>
+                            <TextBox x:Name="DtPortBox" Grid.Row="1" Grid.Column="1" Margin="0,4" Width="90" HorizontalAlignment="Left" ToolTip="El del servidor MCP de DEVONthink (8420 de serie)"/>
+                            <TextBlock Grid.Row="2" Text="Token:" VerticalAlignment="Center"/>
+                            <DockPanel Grid.Row="2" Grid.Column="1" Margin="0,4">
+                                <Button x:Name="DtClearTokenButton" DockPanel.Dock="Right" Content="Quitar el guardado" Padding="8,2" Margin="6,0,0,0"/>
+                                <PasswordBox x:Name="DtTokenBox" ToolTip="El token del servidor MCP de DEVONthink. Se guarda cifrado en este equipo; déjalo vacío para conservar el guardado"/>
+                            </DockPanel>
+                            <TextBlock Grid.Row="3" Text="Máximo de resultados:" VerticalAlignment="Center"/>
+                            <TextBox x:Name="DtMaxBox" Grid.Row="3" Grid.Column="1" Margin="0,4" Width="90" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <TextBlock x:Name="DtTokenState" Foreground="Gray" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        <Button x:Name="DtTestButton" Content="Probar y leer bases" HorizontalAlignment="Left" Padding="12,4" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="DtStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <TextBlock Text="Bases que se ven en el árbol:" Margin="0,12,0,4"/>
+                        <ItemsControl x:Name="DtDatabaseList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Show}" Margin="0,2"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="WebTab" Header="Web">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock FontWeight="SemiBold" Text="Interfaz web para el móvil y la tableta" Margin="0,0,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,10"
+                                   Text="Busca en los índices desde el navegador del teléfono: resultados con fragmentos, vista previa del texto con salto entre coincidencias y, si lo permites, descarga. Solo lectura. Funciona mientras Anaquel esté abierto en este equipo. Es HTTP sin cifrar: úsala solo en tu red local (o por la VPN de tu router o del NAS) y con una contraseña larga. No abras el puerto del router a internet. Estos ajustes son de este equipo y no se comparten."/>
+                        <CheckBox x:Name="WebEnabledBox" Content="Activar la interfaz web" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Accesible desde:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="WebScopeBox" Width="190">
+                                <ComboBoxItem Content="Mi red local"/>
+                                <ComboBoxItem Content="Solo este equipo"/>
+                            </ComboBox>
+                            <TextBlock Text="Puerto:" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                            <TextBox x:Name="WebPortBox" Width="70" Padding="3" HorizontalContentAlignment="Right"/>
+                        </StackPanel>
+                        <CheckBox x:Name="WebDownloadsBox" Margin="0,0,0,10">
+                            <TextBlock TextWrapping="Wrap" Text="Permitir descargar los ficheros (si no, solo se ve el texto)"/>
+                        </CheckBox>
+                        <CheckBox x:Name="WebUploadsBox" Margin="0,0,0,6">
+                            <TextBlock TextWrapping="Wrap" Text="Permitir enviar ficheros y notas al Inbox (desde el móvil, la extensión del navegador o la propia página web)"/>
+                        </CheckBox>
+                        <StackPanel Orientation="Horizontal" Margin="22,0,0,4">
+                            <TextBlock Text="Tamaño máximo por fichero (MB):" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="WebMaxUploadBox" Width="70" Padding="3" HorizontalContentAlignment="Right"/>
+                        </StackPanel>
+                        <CheckBox x:Name="WebInboxBox" Margin="0,6,0,4">
+                            <TextBlock TextWrapping="Wrap" Text="Permitir ordenar el Inbox desde la web: ver sus ficheros, moverlos a una carpeta de las bases, cambiarles el nombre y mandarlos a la Papelera (solo con la contraseña, nunca con la clave de envío)"/>
+                        </CheckBox>
+                        <CheckBox x:Name="WebHttpsBox" Margin="0,6,0,4">
+                            <TextBlock TextWrapping="Wrap" Text="Usar HTTPS (cifra la conexión y permite instalar la página como app, usar el micrófono y el menú Compartir de Android)"/>
+                        </CheckBox>
+                        <TextBlock x:Name="WebHttpsState" Margin="22,0,0,4" TextWrapping="Wrap"/>
+                        <TextBlock Text="Nombres o direcciones IP que añadir al certificado (opcional, separados por comas; p. ej. la dirección del equipo dentro de la VPN):" Margin="22,4,0,2" TextWrapping="Wrap"/>
+                        <TextBox x:Name="WebHttpsNamesBox" Margin="22,0,0,4"/>
+                        <StackPanel Orientation="Horizontal" Margin="22,0,0,4">
+                            <Button x:Name="WebHttpsCreateButton" Content="Crear certificado nuevo" Padding="10,3"/>
+                            <Button x:Name="WebHttpsExportButton" Content="Guardar el certificado para los dispositivos…" Padding="10,3" Margin="6,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="WebHttpsHelp" Margin="22,0,0,12" TextWrapping="Wrap" Foreground="Gray"/>
+                        <TextBlock x:Name="WebTokenState" Margin="22,6,0,2" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="22,0,0,4">
+                            <Button x:Name="WebTokenButton" Content="Crear una clave de envío nueva" Padding="10,3"/>
+                            <Button x:Name="WebTokenCopyButton" Content="Copiar" Padding="10,3" Margin="6,0,0,0" IsEnabled="False"/>
+                        </StackPanel>
+                        <TextBox x:Name="WebTokenBox" IsReadOnly="True" Margin="22,0,0,4" FontFamily="Consolas" Visibility="Collapsed"/>
+                        <TextBlock x:Name="WebUploadHelp" Margin="22,0,0,12" TextWrapping="Wrap" Foreground="Gray"/>
+                        <TextBlock Text="Índices que se pueden consultar desde la web:" Margin="0,0,0,4"/>
+                        <ItemsControl x:Name="WebIndexList" Margin="8,0,0,10"/>
+                        <TextBlock x:Name="WebPasswordState" Margin="0,4,0,4"/>
+                        <TextBlock Text="Contraseña nueva (mínimo 10 caracteres):" Margin="0,0,0,2"/>
+                        <PasswordBox x:Name="WebPasswordBox" Width="280" HorizontalAlignment="Left" Padding="4"/>
+                        <TextBlock Text="Repítela:" Margin="0,6,0,2"/>
+                        <PasswordBox x:Name="WebPassword2Box" Width="280" HorizontalAlignment="Left" Padding="4"/>
+                        <TextBlock x:Name="WebAddressText" Foreground="Gray" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="SearchTab" Header="Búsqueda">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Tamaños máximos al leer ficheros para indexarlos y previsualizarlos. 0 significa sin límite (el tope real es lo que .NET puede tener en memoria, unos 2 GB por fichero). Los cambios valen desde la siguiente actualización de índices."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="60"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Texto plano, HTML y RTF" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimTextBox" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Column="2" Text="MB" Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="1" Text="Parte XML de Office u OpenDocument" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimXmlBox" Grid.Row="1" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="MB" Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="2" Text="Capítulo de un EPUB" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimEpubBox" Grid.Row="2" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="MB" Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="3" Text="Cada entrada de un ZIP" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimZipEntryBox" Grid.Row="3" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="MB" Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="4" Text="Total leído de un ZIP" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimZipTotalBox" Grid.Row="4" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="4" Grid.Column="2" Text="MB" Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="5" Text="Texto que se toma de un ZIP" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimZipCharsBox" Grid.Row="5" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="5" Grid.Column="2" Text="M car." Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="6" Text="Texto analizado para los fragmentos de los resultados" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimHighlightBox" Grid.Row="6" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="6" Grid.Column="2" Text="M car." Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                            <TextBlock Grid.Row="7" Text="Texto mostrado en la vista previa" VerticalAlignment="Center" Margin="0,3"/>
+                            <TextBox x:Name="LimPreviewBox" Grid.Row="7" Grid.Column="1" Margin="0,3" HorizontalContentAlignment="Right"/>
+                            <TextBlock Grid.Row="7" Grid.Column="2" Text="M car." Margin="8,0" VerticalAlignment="Center" Foreground="Gray"/>
+                        </Grid>
+                        <Button x:Name="LimResetButton" Content="Valores por defecto" HorizontalAlignment="Left" Padding="10,3" Margin="0,8,0,0"/>
+                        <TextBlock Text="Extensiones extra que se leen como texto plano (con o sin punto, separadas por espacios; necesita reiniciar):" Margin="0,16,0,4" TextWrapping="Wrap"/>
+                        <TextBox x:Name="LimExtraBox"/>
+                        <CheckBox x:Name="DownloadOnlineBox" Margin="0,14,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="Al indexar, descargar los ficheros que solo están en la nube (los de «solo bajo demanda») cuando son nuevos o han cambiado. Si está desmarcado se conservan en el índice tal como estaban y los nuevos esperan a estar en el disco. Es de este equipo: puede llenar el disco."/>
+                        </CheckBox>
+                        <CheckBox x:Name="NamesFirstBox" Margin="0,10,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="En una actualización completa, apuntar primero los nombres de los ficheros nuevos (sin leerlos, así la búsqueda por nombre funciona enseguida) y leer el contenido después, de los más recientes y pequeños a los más grandes, guardando el índice cada pocos cientos de ficheros. Pensado para bases enormes o en la nube (rclone). Si se pausa, lo hecho queda guardado y continúa la próxima vez."/>
+                        </CheckBox>
+                        <TextBlock Text="Tipos de fichero que se indexan ahora:" Margin="0,16,0,4"/>
+                        <TextBlock x:Name="SupportedTypesText" TextWrapping="Wrap" Foreground="Gray" FontFamily="Consolas" FontSize="12"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="IndexesTab" Header="Índices">
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="Almacén de los índices (muévelo a otro disco si el del sistema se queda sin espacio):" FontWeight="SemiBold"/>
+                        <DockPanel Margin="0,4,0,0">
+                            <Button x:Name="IndexFolderDefaultButton" DockPanel.Dock="Right" Content="Por defecto" Padding="10,3" Margin="4,0,0,0"/>
+                            <Button x:Name="IndexFolderChooseButton" DockPanel.Dock="Right" Content="Cambiar…" Padding="10,3" Margin="6,0,0,0"/>
+                            <TextBox x:Name="IndexFolderBox" IsReadOnly="True" Padding="4"/>
+                        </DockPanel>
+                        <TextBlock x:Name="IndexFolderInfo" Foreground="Gray" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="IndexFolderWarn" Foreground="#B25000" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <local:IndexesPanel x:Name="IndexesPanelControl"/>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

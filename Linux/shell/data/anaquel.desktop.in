@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Anaquel
+GenericName=Gestor de documentos
+Comment=Tus documentos, indexados y a mano
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/anaquel %u
+MimeType=x-scheme-handler/anaquel;
+Icon=folder-documents
+Terminal=false
+Categories=Qt;KDE;Office;Utility;
+Keywords=documentos;buscar;indexar;pdf;
+StartupWMClass=anaquel

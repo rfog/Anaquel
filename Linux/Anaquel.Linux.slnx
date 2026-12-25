@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Anaquel.Core.Cli/Anaquel.Core.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MockLlm/MockLlm.csproj" />
+  </Folder>
+</Solution>

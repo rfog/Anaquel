@@ -1,0 +1,17 @@
+<Window x:Class="Anaquel.FeedSourceDialog" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fuente RSS" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="14">
+        <TextBlock Text="Nombre"/>
+        <TextBox x:Name="NameBox" Padding="4" Margin="0,2,0,10"/>
+        <TextBlock Text="Dirección del feed (RSS o Atom)"/>
+        <TextBox x:Name="UrlBox" Padding="4" Margin="0,2,0,6"/>
+        <TextBlock x:Name="ErrorText" Foreground="#B25000" TextWrapping="Wrap" MinHeight="18" Margin="0,0,0,8"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="OkButton" Content="Aceptar" IsDefault="True" Padding="14,3" MinWidth="90" Margin="0,0,6,0"/>
+            <Button Content="Cancelar" IsCancel="True" Padding="14,3" MinWidth="90"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

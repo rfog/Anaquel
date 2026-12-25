@@ -1,0 +1,7 @@
+#!/bin/sh
+# Bound to a KDE shortcut: the text selected on screen goes to the Anaquel Inbox, and a notification says how it went
+if out=$("$HOME/.local/bin/anaquel-core" primary --inbox 2>&1); then
+  notify-send -a Anaquel -i document-save "Selección guardada en el Inbox" "$(basename "${out#*: }")"
+else
+  notify-send -a Anaquel -u critical -i dialog-warning "Anaquel: no se guardó la selección" "$out"
+fi

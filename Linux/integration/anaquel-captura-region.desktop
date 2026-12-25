@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Anaquel: captura de región
+Comment=Captura una zona de la pantalla al Inbox
+Exec=anaquel-captura-region
+Icon=camera-photo
+Terminal=false
+Categories=Utility;

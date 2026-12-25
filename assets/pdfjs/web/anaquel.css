@@ -1,0 +1,19 @@
+/* Styles of Anaquel's additions to the pdf.js viewer (underline/strike-out buttons, pen selection).
+   A file of the viewer's own origin: its policy (style-src 'self') refuses inline <style> elements. */
+
+#aqMarkButtons { display: inline-flex !important; flex-direction: row; align-items: center; vertical-align: middle; }
+.aqMarkButton { display: inline-flex !important; align-items: center; justify-content: center; width: 30px; min-width: 30px; height: 32px; cursor: pointer; }
+/* pdf.js draws its toolbar icons as a mask on ::before and hides the label; these two buttons show their letter instead */
+.aqMarkButton::before { display: none !important; }
+.aqMarkButton > span {
+  display: inline-block !important; width: auto !important; height: auto !important; overflow: visible !important;
+  pointer-events: none; font: 700 15px 'Segoe UI', sans-serif; color: var(--toolbar-icon-bg-color, #333);
+}
+.aqMarkButton .aqU { text-decoration: underline; }
+.aqMarkButton .aqS { text-decoration: line-through; }
+
+/* While a pen is the pointer in use, the browser must not take its drags for scrolling: the script selects the text itself */
+html.aq-pen .textLayer.highlighting,
+html.aq-pen .textLayer.highlighting * { touch-action: none !important; }
+
+.aqMarkButton.aqHidden { display: none !important; }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Anaquel: guardar selección
+Comment=Guarda en el Inbox el texto seleccionado
+Exec=anaquel-guardar-seleccion
+Icon=document-save
+Terminal=false
+Categories=Utility;

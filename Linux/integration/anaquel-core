@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher for the published core (see README.md): same program as «dotnet run», without the SDK or the Debug path
+exec dotnet "$HOME/.local/share/Anaquel/app/anaquel-core.dll" "$@"

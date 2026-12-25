@@ -1,0 +1,10 @@
+[Unit]
+Description=Anaquel monitor: watched folder -> Inbox, and automatic rules on arrivals
+
+[Service]
+ExecStart=%h/.local/bin/anaquel-core monitor --notify
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

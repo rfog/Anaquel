@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Enviar a Anaquel</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/share.css">
+</head>
+<body>
+<main class="share">
+  <h1>Enviar a Anaquel</h1>
+
+  <section id="login" hidden>
+    <form id="loginForm">
+      <p>Entra con la contraseña de Anaquel (se recuerda unos días en este navegador).</p>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+      <button type="submit">Entrar</button>
+      <p id="loginError" class="error"></p>
+    </form>
+  </section>
+
+  <section id="send" hidden>
+    <div class="card">
+      <strong id="pageTitle"></strong>
+      <div id="pageUrl" class="muted"></div>
+    </div>
+    <label for="selection" id="selectionLabel" hidden>Texto seleccionado (puedes editarlo)</label>
+    <textarea id="selection" rows="6" hidden></textarea>
+    <p id="trimmed" class="muted" hidden></p>
+    <div class="actions">
+      <button type="button" data-do="pdf">Guardar la página (PDF)</button>
+      <button type="button" data-do="md">Guardar la página (Markdown)</button>
+      <button type="button" data-do="both">Guardar la página (PDF y Markdown)</button>
+      <button type="button" data-do="note" id="noteButton">Guardar el texto como nota</button>
+      <button type="button" data-do="link">Guardar solo el enlace</button>
+    </div>
+    <p id="status" aria-live="polite"></p>
+  </section>
+
+  <section id="setup" hidden>
+    <h2>Marcador para enviar cualquier página</h2>
+    <p>Crea un marcador (favorito) en tu navegador cuya dirección sea el código de abajo. Desde cualquier página, púlsalo: te trae aquí con la página y, si habías seleccionado texto, con el texto.</p>
+    <textarea id="code" rows="5" readonly></textarea>
+    <p><button type="button" id="copy">Copiar el código</button> <a id="dragLink" class="button" href="#">Arrastra esto a la barra de marcadores</a></p>
+    <ul>
+      <li><strong>iPhone o iPad (Safari):</strong> guarda cualquier página como marcador (Compartir ▸ Añadir marcador), ábrelo en Marcadores ▸ Editar, y sustituye su dirección por el código copiado. Para usarlo: en la página que quieras, selecciona el texto si hace falta, abre Marcadores y pulsa «Enviar a Anaquel».</li>
+      <li><strong>Android (Chrome):</strong> guarda una página como marcador y edítalo igual (dirección = el código). Para usarlo, escribe «Enviar» en la barra de direcciones y elige el marcador (Chrome móvil no lo ejecuta desde la lista de marcadores).</li>
+      <li><strong>Ordenador:</strong> arrastra el botón de arriba a la barra de marcadores.</li>
+    </ul>
+  </section>
+</main>
+<script src="/share.js"></script>
+</body>
+</html>

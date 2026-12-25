@@ -1,0 +1,2 @@
+/* The pdf.js viewer in Anaquel's web interface only reads: no opening other files, no editing tools (the document is not saved back) */
+#secondaryOpenFile, #editorModeButtons, #editorModeSeparator { display: none !important; }

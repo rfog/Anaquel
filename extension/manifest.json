@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Anaquel: enviar al Inbox",
+  "description": "Envía la página, la selección, un enlace o una imagen al Inbox de Anaquel (el programa de tu ordenador, dentro de tu red o VPN).",
+  "version": "1.0.0",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Enviar a Anaquel", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "options_page": "options.html",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage", "notifications"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}

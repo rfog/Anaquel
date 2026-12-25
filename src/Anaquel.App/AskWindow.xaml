@@ -1,0 +1,67 @@
+<Window x:Class="Anaquel.AskWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:local="clr-namespace:Anaquel"
+        Title="Preguntar a tus documentos" Width="1100" Height="720" MinWidth="760" MinHeight="460" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="300" MinWidth="200"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.ColumnSpan="3" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Escribe una pregunta en lenguaje normal. Anaquel busca en los índices los pasajes que más se parecen y se los da al modelo de IA, que responde solo con ellos y cita los documentos con su número. Los índices deben estar al día; lo que se envía al modelo son esos fragmentos (a un proveedor en la nube, si es el que usas)."/>
+
+        <TextBox x:Name="QuestionBox" Grid.Row="1" Grid.Column="0" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="110" VerticalScrollBarVisibility="Auto"
+                 materialDesign:HintAssist.Hint="Por ejemplo: ¿qué decía el contrato de alquiler sobre la fianza?  (Ctrl+Intro para preguntar)"/>
+        <StackPanel Grid.Row="1" Grid.Column="2" VerticalAlignment="Top">
+            <ComboBox x:Name="ScopeBox" Margin="0,0,0,6" ToolTip="Dónde buscar"/>
+            <Button x:Name="AskButton" ToolTip="Preguntar (mientras responde, cancela)">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><materialDesign:PackIcon Kind="ChatQuestionOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock x:Name="AskButtonText" Text="Preguntar" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+            </Button>
+        </StackPanel>
+
+        <Border Grid.Row="2" Grid.Column="0" Margin="0,10,0,0" BorderThickness="1" BorderBrush="{DynamicResource AnaquelDivider}">
+            <wv:WebView2 x:Name="AnswerView"/>
+        </Border>
+
+        <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,10,0,0">
+            <TextBlock DockPanel.Dock="Top" Text="Documentos usados" Margin="0,0,0,6"/>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button x:Name="OpenButton" Margin="0,0,0,4" HorizontalContentAlignment="Left" ToolTip="Abrir el documento seleccionado (doble clic)">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FileOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Abrir" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="RevealButton" Margin="0,0,0,4" HorizontalContentAlignment="Left" ToolTip="Mostrar el documento en su carpeta">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FolderOpenOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Mostrar en carpeta" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="SaveButton" HorizontalContentAlignment="Left" ToolTip="Guardar pregunta, respuesta y fuentes como nota Markdown en el Inbox">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentSaveOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Guardar respuesta" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <ListBox x:Name="SourcesList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:AskSource}">
+                        <StackPanel Margin="2,3">
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Preview}" Foreground="Gray" FontSize="11" TextWrapping="Wrap" MaxHeight="48"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,8,0,0">
+            <ProgressBar x:Name="Busy" IsIndeterminate="True" Width="120" Height="4" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusText" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+    </Grid>
+</Window>

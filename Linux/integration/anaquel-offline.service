@@ -1,0 +1,8 @@
+[Unit]
+Description=Anaquel: keep the chosen cloud folders in local (rclone bisync)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/anaquel-core offline sync --scheduled --quiet
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,10 @@
+[Unit]
+Description=Anaquel web interface (read-only search, this computer only)
+
+[Service]
+ExecStart=%h/.local/bin/anaquel-core serve --publish Documentos
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

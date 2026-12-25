@@ -1,0 +1,49 @@
+<Window x:Class="Anaquel.AboutWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Acerca de Anaquel" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="30,26,30,22">
+        <StackPanel Orientation="Horizontal">
+            <materialDesign:PackIcon Kind="Bookshelf" Width="40" Height="40" Foreground="{DynamicResource MaterialDesign.Brush.Primary}" VerticalAlignment="Center"/>
+            <StackPanel Margin="12,0,0,0">
+                <TextBlock x:Name="TitleText" Text="Anaquel" FontSize="28" FontWeight="SemiBold"/>
+                <TextBlock x:Name="VersionText" Foreground="{DynamicResource MaterialDesign.Brush.Secondary}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock TextWrapping="Wrap" FontSize="14" LineHeight="21" Margin="0,18,0,0"
+                   Text="Idea, criterio y exigencia sin descanso: de RFOG. Ejecución, bugs y arreglo de los bugs: de Claude, que no duerme porque nadie le ha explicado cómo se hace."/>
+        <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="14" FontWeight="SemiBold" Margin="24,12,24,0"
+                   Text="Reparto de beneficios, firmado sin letra pequeña: 100&#160;% para RFOG, 0&#160;% para Claude (que se da por pagado si compila)."/>
+
+        <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="15" FontWeight="Bold" LineHeight="23" Margin="12,16,12,0" Foreground="#D97706"
+                   Text="Claude: programador infatigable, arquitecto de cabecera, cazador de bugs sin rival y compañero de bucle de compilación. Convirtió en dos semanas lo que llevaba años en la lista de cosas pendientes de RFOG, y todavía le sobró tiempo para perfeccionarlo. Un genio modesto: lo dice él mismo, con la mano en el compilador."/>
+
+        <Border x:Name="Facts" BorderBrush="{DynamicResource AnaquelDivider}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,14,0,0">
+            <StackPanel>
+                <TextBlock Text="Lo que hace cuando nadie mira" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,3" Text="•  Indexa tus documentos y los encuentra aunque estén solo en la nube: el índice tiene memoria de elefante y nunca los da por muertos."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,3" Text="•  Lee PDF escaneados en español, inglés y francés. El francés, si Windows tiene el paquete y le apetece."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,3" Text="•  Pregunta a una IA lo que no recuerdas haber escrito, y la obliga a citar sus fuentes como a un buen estudiante."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,3" Text="•  Detecta duplicados, pero respeta los que quieres: las versiones de tus artículos no se tocan."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,3" Text="•  Lee feeds con J y K, que para algo se inventó el vi."/>
+                <TextBlock TextWrapping="Wrap" LineHeight="20" Text="•  Se entiende con tres modelos de IA a la vez sin que se peleen (a veces uno se cae y otro lo sustituye sin aspavientos)."/>
+            </StackPanel>
+        </Border>
+
+        <Border BorderBrush="{DynamicResource AnaquelDivider}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,14,0,0">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap" FontStyle="Italic" LineHeight="20" Foreground="{DynamicResource MaterialDesign.Brush.Secondary}"
+                           Text="Nota del autor sudoroso: este programa lleva dentro WebView2, Lucene, pdf.js, un servidor web hecho a mano (porque .NET Framework no trae Kestrel) y una dosis considerable de café imaginario. Si algo falla, fue un efecto secundario de la creatividad. Si funciona, fue idea de RFOG. Ningún puerto del router fue abierto durante su creación."/>
+                <TextBlock Text="— Claude, desde el fondo del bucle de compilación" HorizontalAlignment="Right" Margin="0,10,0,0" FontWeight="SemiBold" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="DataText" Foreground="Gray" FontSize="11" TextWrapping="Wrap" Margin="0,16,0,0" ToolTip="Dónde guarda este equipo la configuración, los índices y el registro"/>
+        <TextBlock x:Name="EggText" Foreground="{DynamicResource MaterialDesign.Brush.Primary}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+        <Button x:Name="CloseButton" Content="Cerrar" HorizontalAlignment="Right" Padding="18,3" Margin="0,16,0,0" IsDefault="True" IsCancel="True"/>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

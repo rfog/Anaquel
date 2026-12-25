@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b7a8f">
+<title>Anaquel</title>
+<!-- Installable as an app: the manifest (Android, Chrome, Edge) and the home-screen tags of the iPhone and iPad -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anaquel">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<section id="login" hidden>
+  <form id="loginForm">
+    <h1>Anaquel</h1>
+    <p id="loginNote"></p>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+    <button type="submit">Entrar</button>
+    <p id="loginError" class="error"></p>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <form id="searchForm">
+      <input id="query" type="search" placeholder="Buscar en tus documentos" autocomplete="off" enterkeyhint="search">
+      <select id="indexes" aria-label="Índice"></select>
+      <button type="submit">Buscar</button>
+    </form>
+    <button id="logout" type="button" class="link">Salir</button>
+  </header>
+  <main>
+    <p id="shareMsg" class="banner" role="status" hidden></p>
+    <details id="inboxBox" class="box" hidden>
+      <summary>Ordenar el Inbox&nbsp;<span id="inboxCount"></span></summary>
+      <p id="inboxMsg" aria-live="polite"></p>
+      <ul id="inboxList" class="items"></ul>
+    </details>
+    <details id="noteBox" class="box" hidden>
+      <summary>Nota rápida</summary>
+      <form id="noteForm">
+        <input id="noteTitle" type="text" placeholder="Título (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="next">
+        <textarea id="noteText" rows="6" placeholder="Escribe o dicta (el micrófono del teclado)…" autocapitalize="sentences" spellcheck="true" required></textarea>
+        <div class="row">
+          <button type="submit">Guardar en el Inbox</button>
+          <button id="noteClear" type="button" class="link">Borrar</button>
+        </div>
+      </form>
+      <p id="noteMsg" aria-live="polite"></p>
+    </details>
+    <details id="voiceBox" class="box" hidden>
+      <summary>Nota de voz</summary>
+      <p id="voiceUnsupported" class="hint" hidden>Para grabar desde la página hace falta la conexión segura (HTTPS): actívala en Anaquel, en Configuración › Web. Mientras tanto, graba con la app de notas de voz del teléfono y mándala con «Enviar al Inbox».</p>
+      <div id="voiceControls" class="inkrow">
+        <button id="voiceRecord" type="button">● Grabar</button>
+        <span id="voiceTime" class="timer">0:00</span>
+      </div>
+      <audio id="voicePlayer" controls hidden></audio>
+      <div id="voiceDone" class="inkrow" hidden><button id="voiceSave" type="button">Guardar en el Inbox</button><button id="voiceDiscard" type="button" class="link">Descartar</button></div>
+      <p id="voiceMsg" class="hint" aria-live="polite"></p>
+    </details>
+    <details id="inkBox" class="box" hidden>
+      <summary>Nota a mano</summary>
+      <div class="inkbar">
+        <button type="button" class="swatch black on" data-color="#1d1d1f" aria-label="Tinta negra"><span></span></button>
+        <button type="button" class="swatch blue" data-color="#1e66d0" aria-label="Tinta azul"><span></span></button>
+        <button type="button" class="swatch red" data-color="#d92b2b" aria-label="Tinta roja"><span></span></button>
+        <button id="inkUndo" type="button" disabled>Deshacer trazo</button>
+        <button id="inkClear" type="button" class="link" disabled>Borrar</button>
+      </div>
+      <canvas id="inkCanvas" aria-label="Hoja para escribir a mano"></canvas>
+      <div class="row inkrow"><button id="inkSave" type="button" disabled>Guardar en el Inbox</button><span id="inkMsg" aria-live="polite"></span></div>
+    </details>
+    <details id="uploadBox" class="box" hidden>
+      <summary>Enviar al Inbox</summary>
+      <form id="uploadForm">
+        <input id="uploadFiles" type="file" multiple required>
+        <button type="submit">Subir</button>
+      </form>
+      <p id="uploadMsg" aria-live="polite"></p>
+      <p><a href="/compartir">Marcador para enviar páginas desde cualquier navegador</a></p>
+    </details>
+    <div id="results">
+      <p id="summary"></p>
+      <ul id="list"></ul>
+      <button id="more" type="button" hidden>Mostrar más</button>
+    </div>
+    <article id="preview" hidden>
+      <div class="bar">
+        <button id="back" type="button" class="link">← Volver</button>
+        <strong id="previewName"></strong>
+        <span id="count"></span>
+        <button id="prev" type="button" aria-label="Anterior">▲</button>
+        <button id="next" type="button" aria-label="Siguiente">▼</button>
+        <a id="download" class="button" hidden>Descargar</a>
+        <a id="readPdf" class="button" target="_blank" rel="noopener" hidden>Abrir PDF</a>
+      </div>
+      <div id="inboxActions" class="actions" hidden>
+        <button id="moveButton" type="button">Mover…</button>
+        <button id="renameButton" type="button">Cambiar nombre</button>
+        <button id="trashButton" type="button" class="danger">A la Papelera</button>
+      </div>
+      <pre id="text"></pre>
+    </article>
+  </main>
+</section>
+
+<dialog id="moveDialog">
+  <form method="dialog">
+    <h2 id="moveTitle" tabindex="-1" autofocus>Mover a…</h2>
+    <input id="folderQuery" type="search" placeholder="Buscar una carpeta por su nombre" autocomplete="off" enterkeyhint="search">
+    <p id="folderMsg" aria-live="polite"></p>
+    <ul id="folderList" class="folders"></ul>
+    <div class="row"><button value="cancel">Cancelar</button></div>
+  </form>
+</dialog>
+
+<dialog id="renameDialog">
+  <form id="renameForm">
+    <h2>Cambiar nombre</h2>
+    <label class="field"><span id="renameExt"></span><input id="renameInput" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" required></label>
+    <p id="renameMsg" aria-live="polite"></p>
+    <div class="row"><button type="submit">Guardar</button><button id="renameCancel" type="button" class="link">Cancelar</button></div>
+  </form>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

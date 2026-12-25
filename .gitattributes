@@ -1,0 +1,6 @@
+* text=auto
+Linux/** text=auto eol=lf
+*.sh text eol=lf
+assets/pdfjs/** -text
+*.png binary
+*.ico binary

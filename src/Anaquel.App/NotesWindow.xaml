@@ -1,0 +1,49 @@
+<Window x:Class="Anaquel.NotesWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Anotaciones de los PDF" Width="1040" Height="660" MinWidth="640" MinHeight="360" WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AnaquelDivider}" Background="{DynamicResource AnaquelChrome}" Padding="8,6">
+            <DockPanel LastChildFill="False">
+                <ComboBox x:Name="ScopeBox" DockPanel.Dock="Left" Width="360" VerticalAlignment="Center" ToolTip="Qué PDF se leen. La primera vez tarda (hay que abrir cada PDF); después solo se leen los nuevos o cambiados.">
+                    <ComboBoxItem Content="La carpeta abierta y sus subcarpetas"/>
+                    <ComboBoxItem Content="El Inbox"/>
+                    <ComboBoxItem Content="Las bases elegidas…"/>
+                    <ComboBoxItem Content="Todas las bases y el Inbox (la primera vez puede tardar horas)"/>
+                </ComboBox>
+                <Button x:Name="BasesButton" DockPanel.Dock="Left" Style="{StaticResource ToolIconButton}" Margin="4,0,0,0" ToolTip="Elegir qué bases leer"><materialDesign:PackIcon Kind="FormatListChecks" Width="20" Height="20"/></Button>
+                <ComboBox x:Name="KindBox" DockPanel.Dock="Left" Width="140" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <ComboBoxItem Content="Todas las clases"/>
+                    <ComboBoxItem Content="Resaltados" Tag="Resaltado"/>
+                    <ComboBoxItem Content="Subrayados" Tag="Subrayado"/>
+                    <ComboBoxItem Content="Tachados" Tag="Tachado"/>
+                    <ComboBoxItem Content="Notas" Tag="Nota"/>
+                    <ComboBoxItem Content="Texto libre" Tag="Texto"/>
+                    <ComboBoxItem Content="Dibujos a mano" Tag="Dibujo a mano"/>
+                </ComboBox>
+                <TextBox x:Name="FilterBox" DockPanel.Dock="Left" Width="280" Margin="8,0,0,0" VerticalContentAlignment="Center" materialDesign:HintAssist.Hint="Buscar en las anotaciones"/>
+                <CheckBox x:Name="NewOnlyBox" DockPanel.Dock="Left" Content="Solo las nuevas" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                <Button x:Name="SeenButton" DockPanel.Dock="Left" Style="{StaticResource ToolIconButton}" Margin="2,0,0,0" ToolTip="Marcar todas las anotaciones como vistas: dejan de contar como nuevas"><materialDesign:PackIcon Kind="EyeCheckOutline" Width="20" Height="20"/></Button>
+                <Button x:Name="RefreshButton" DockPanel.Dock="Left" Style="{StaticResource ToolIconButton}" Margin="8,0,0,0" ToolTip="Volver a leer los PDF"><materialDesign:PackIcon Kind="Refresh" Width="20" Height="20"/></Button>
+                <Button x:Name="ExportButton" DockPanel.Dock="Left" Style="{StaticResource ToolIconButton}" ToolTip="Guardar en el Inbox, como un documento Markdown, las anotaciones que se ven"><materialDesign:PackIcon Kind="FileExportOutline" Width="20" Height="20"/></Button>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource AnaquelDivider}" Background="{DynamicResource AnaquelChrome}" Padding="10,4">
+            <DockPanel>
+                <Button x:Name="CancelButton" DockPanel.Dock="Right" Content="Parar" Padding="12,2" Visibility="Collapsed"/>
+                <TextBlock x:Name="StatusText" Foreground="Gray" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+        <ListView x:Name="NotesList" BorderThickness="0" SelectionMode="Extended" ToolTip="Doble clic o Intro: abre el PDF en esa página">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Documento" Width="280" DisplayMemberBinding="{Binding Document}"/>
+                    <GridViewColumn Header="Pág." Width="50" DisplayMemberBinding="{Binding Page}"/>
+                    <GridViewColumn Header="Clase" Width="120" DisplayMemberBinding="{Binding Kind}"/>
+                    <GridViewColumn Header="Anotación" Width="520" DisplayMemberBinding="{Binding Text}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

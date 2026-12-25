@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+bin/
+obj/
+.vs/
+
+testPDF/
+.idea/
+assets/vcredist/

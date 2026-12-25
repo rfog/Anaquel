@@ -1,0 +1,97 @@
+<Window x:Class="Anaquel.DuplicatesWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:Anaquel"
+        Title="Duplicados" Width="1150" Height="680" MinWidth="780" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" MinWidth="160"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.ColumnSpan="3" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Busca ficheros con el mismo contenido (mismo SHA-256 guardado en los índices; no lee los ficheros). Los índices deben estar al día. Los sobrantes van a la Papelera de reciclaje y siempre se queda una copia de cada grupo."/>
+
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <TextBlock DockPanel.Dock="Top" Text="Dónde buscar (Ctrl o Mayús para elegir varios)" Margin="0,0,0,6" TextWrapping="Wrap"/>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Tamaño mínimo (KB):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox x:Name="MinSizeBox" Width="70" Text="1" HorizontalContentAlignment="Right" ToolTip="Los ficheros más pequeños se ignoran (0 = todos menos los vacíos)"/>
+                </StackPanel>
+                <Button x:Name="SearchButton" HorizontalContentAlignment="Left" ToolTip="Buscar duplicados en los índices seleccionados">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ContentDuplicate" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Buscar duplicados" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <ListBox x:Name="ScopeList" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:ScopeItem}">
+                        <StackPanel Margin="2,3">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Info}" Foreground="Gray" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.Column="2">
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <ComboBox x:Name="KeepBox" Width="190" Margin="0,0,6,0" VerticalAlignment="Center" ToolTip="Qué copia se conserva al seleccionar los sobrantes">
+                    <ComboBoxItem Content="Conservar la más antigua" Tag="oldest" IsSelected="True"/>
+                    <ComboBoxItem Content="Conservar la más reciente" Tag="newest"/>
+                    <ComboBoxItem Content="Conservar la ruta más corta" Tag="shortest"/>
+                </ComboBox>
+                <Button x:Name="SelectExtrasButton" Margin="0,0,4,0" ToolTip="Seleccionar en cada grupo todas las copias menos la que se conserva">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="CheckAll" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Seleccionar sobrantes" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="TrashButton" Margin="0,0,4,0" ToolTip="Enviar los ficheros seleccionados a la Papelera de reciclaje">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Enviar a la Papelera" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="AllowButton" Margin="0,0,4,0" ToolTip="Marcar los ficheros seleccionados como duplicados queridos (versiones de un texto, copias a propósito): dejan de aparecer aquí">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="CheckboxMarkedCircleOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Duplicado permitido" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="DisallowButton" Margin="0,0,4,0" ToolTip="Quitar la marca de permitido a los seleccionados (hay que mostrar los permitidos)">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="CloseCircleOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Quitar permiso" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <CheckBox x:Name="ShowAllowedBox" Content="Mostrar los permitidos" VerticalAlignment="Center" Margin="4,0,10,0" ToolTip="Incluye también los duplicados marcados como permitidos"/>
+                <Button x:Name="NearButton" Margin="0,0,4,0" ToolTip="Buscar documentos que tienen casi el mismo texto (otro nombre, retocados, otro formato, escaneados de nuevo)">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FileCompare" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Casi iguales…" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="RevealButton" ToolTip="Mostrar el fichero seleccionado en el Explorador">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FolderOpenOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Mostrar en carpeta" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </WrapPanel>
+            <ListView x:Name="DuplicatesList" SelectionMode="Extended">
+                <ListView.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListView.GroupStyle>
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Fichero" Width="280" DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Base" Width="110" DisplayMemberBinding="{Binding BaseName}"/>
+                        <GridViewColumn Header="Carpeta" Width="320" DisplayMemberBinding="{Binding Folder}"/>
+                        <GridViewColumn Header="Tamaño" Width="80" DisplayMemberBinding="{Binding SizeText}"/>
+                        <GridViewColumn Header="Modificado" Width="120" DisplayMemberBinding="{Binding DateText}"/>
+                        <GridViewColumn Header="Permitido" Width="80" DisplayMemberBinding="{Binding AllowedText}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+
+        <TextBlock x:Name="StatusText" Grid.Row="2" Grid.ColumnSpan="3" Foreground="Gray" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+</Window>

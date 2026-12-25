@@ -1,0 +1,54 @@
+<Window x:Class="Anaquel.NameSearchWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:Anaquel"
+        Title="Buscar por nombre de fichero" Width="1000" Height="640" MinWidth="640" MinHeight="380" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" MinWidth="150"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <TextBlock DockPanel.Dock="Top" Text="Dónde buscar" Margin="0,0,0,6"/>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                <Button x:Name="AllBasesButton" Content="Todas" Padding="8,2" Margin="0,0,4,0"/>
+                <Button x:Name="NoBasesButton" Content="Ninguna" Padding="8,2"/>
+            </WrapPanel>
+            <ListBox x:Name="BasesList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:NameScope}">
+                        <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" IsEnabled="{Binding HasIndex}" Margin="0,3" ToolTip="{Binding Info}">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                        </CheckBox>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <TextBox x:Name="QueryBox" Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,10" materialDesign:HintAssist.Hint="Parte del nombre (o de la ruta) del fichero; varias palabras = todas deben aparecer"/>
+
+        <ListView x:Name="ResultsList" Grid.Row="1" Grid.Column="2" SelectionMode="Single" ToolTip="Doble clic o Intro: abrir. Al cerrar la ventana, el fichero elegido queda seleccionado en la pantalla principal">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Fichero" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                    <GridViewColumn Header="Carpeta" Width="330" DisplayMemberBinding="{Binding Folder}"/>
+                    <GridViewColumn Header="Base" Width="110" DisplayMemberBinding="{Binding BaseName}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,10,0,0">
+            <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="Cerrar" Padding="14,3" IsCancel="True" ToolTip="Cierra la ventana y selecciona el fichero elegido en la pantalla principal"/>
+            <Button x:Name="OpenButton" DockPanel.Dock="Right" Content="Abrir" Padding="14,3" Margin="0,0,6,0" ToolTip="Abrir con el programa predeterminado (Intro)"/>
+            <TextBlock x:Name="StatusText" Foreground="Gray" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+    </Grid>
+</Window>

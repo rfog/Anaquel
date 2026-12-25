@@ -1,0 +1,40 @@
+<UserControl x:Class="Anaquel.FileListView" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:local="clr-namespace:Anaquel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="NameCell" DataType="{x:Type local:FileEntry}">
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="{Binding Icon}" Foreground="{Binding IconBrush}" Width="20" Height="20" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="IconTile" DataType="{x:Type local:FileEntry}">
+            <StackPanel Width="96" Margin="2,4" ToolTip="{Binding Name}">
+                <materialDesign:PackIcon Kind="{Binding Icon}" Foreground="{Binding IconBrush}" Width="44" Height="44" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding Name}" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34" Margin="0,4,0,0" FontSize="12"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SizeCell" DataType="{x:Type local:FileEntry}">
+            <TextBlock Text="{Binding SizeText}" TextAlignment="Right" HorizontalAlignment="Stretch"/>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="TilesPanel"><WrapPanel IsItemsHost="True"/></ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="RowsPanel"><VirtualizingStackPanel IsItemsHost="True"/></ItemsPanelTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource AnaquelDivider}" Background="{DynamicResource AnaquelChrome}" Padding="8,2">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="ListModeButton" Style="{StaticResource ToolIconButton}" Width="28" Height="26" ToolTip="Lista con columnas: nombre, fecha, tipo y tamaño"><materialDesign:PackIcon Kind="FormatListBulleted" Width="18" Height="18"/></Button>
+                    <Button x:Name="IconsModeButton" Style="{StaticResource ToolIconButton}" Width="28" Height="26" Margin="0" ToolTip="Iconos"><materialDesign:PackIcon Kind="ViewGrid" Width="18" Height="18"/></Button>
+                </StackPanel>
+                <TextBlock x:Name="CountText" VerticalAlignment="Center" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+        <Border x:Name="ListHolder"/>
+    </DockPanel>
+</UserControl>

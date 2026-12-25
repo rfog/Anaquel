@@ -1,0 +1,18 @@
+<Window x:Class="Anaquel.LogWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Registro" Width="980" Height="620" MinWidth="520" MinHeight="300" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="10">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <ComboBox x:Name="FileBox" Width="190" Margin="0,0,6,2" ToolTip="Un fichero por día; se guardan 30 días"/>
+            <Button x:Name="RefreshButton" Content="Actualizar" Padding="10,3" Margin="0,0,4,2" ToolTip="Volver a leer el fichero"/>
+            <CheckBox x:Name="FollowBox" Content="Seguir en vivo" IsChecked="True" VerticalAlignment="Center" Margin="4,0,12,2" ToolTip="Desplazarse solo al final cuando llegan líneas nuevas"/>
+            <CheckBox x:Name="ProblemsBox" Content="Solo avisos y errores" VerticalAlignment="Center" Margin="0,0,12,2" ToolTip="Ocultar las líneas informativas"/>
+            <Button x:Name="CopyButton" Content="Copiar todo" Padding="10,3" Margin="0,0,4,2" ToolTip="Copiar el contenido al portapapeles"/>
+            <Button x:Name="FolderButton" Content="Abrir carpeta" Padding="10,3" Margin="0,0,4,2" ToolTip="Abrir la carpeta de registros"/>
+        </WrapPanel>
+        <TextBlock x:Name="InfoText" DockPanel.Dock="Bottom" Foreground="Gray" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+        <TextBox x:Name="LogBox" IsReadOnly="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                 FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"/>
+    </DockPanel>
+</Window>

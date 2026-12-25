@@ -1,0 +1,43 @@
+<Window x:Class="Anaquel.PdfPagesWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Organizar páginas" Width="980" Height="760" MinWidth="560" MinHeight="360" WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AnaquelDivider}" Background="{DynamicResource AnaquelChrome}" Padding="8,5">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="RotateLeftButton" Style="{StaticResource ToolIconButton}" ToolTip="Girar a la izquierda (90° en sentido contrario a las agujas del reloj) las páginas seleccionadas"><materialDesign:PackIcon Kind="RotateLeft" Width="20" Height="20"/></Button>
+                <Button x:Name="RotateRightButton" Style="{StaticResource ToolIconButton}" ToolTip="Girar a la derecha (90° en el sentido de las agujas del reloj) las páginas seleccionadas"><materialDesign:PackIcon Kind="RotateRight" Width="20" Height="20"/></Button>
+                <Button x:Name="Rotate180Button" Style="{StaticResource ToolIconButton}" ToolTip="Girar 180° las páginas seleccionadas"><TextBlock Text="180°" FontSize="11" FontWeight="SemiBold"/></Button>
+                <Rectangle Style="{StaticResource VSep}"/>
+                <Button x:Name="ExtractButton" Style="{StaticResource ToolIconButton}" ToolTip="Extraer las páginas seleccionadas a un PDF nuevo en el Inbox (el original no se modifica; las páginas conservan su calidad y su texto)"><materialDesign:PackIcon Kind="FileExportOutline" Width="20" Height="20"/></Button>
+                <Rectangle Style="{StaticResource VSep}"/>
+                <Button x:Name="MoveLeftButton" Style="{StaticResource ToolIconButton}" ToolTip="Mover las páginas seleccionadas una posición hacia el principio (solo cambia el orden de esta vista hasta que guardes)"><materialDesign:PackIcon Kind="ChevronLeft" Width="20" Height="20"/></Button>
+                <Button x:Name="MoveRightButton" Style="{StaticResource ToolIconButton}" ToolTip="Mover las páginas seleccionadas una posición hacia el final"><materialDesign:PackIcon Kind="ChevronRight" Width="20" Height="20"/></Button>
+                <Button x:Name="DropButton" Style="{StaticResource ToolIconButton}" ToolTip="Dejar fuera las páginas seleccionadas del PDF reordenado (no se borra nada del original)"><materialDesign:PackIcon Kind="FileRemoveOutline" Width="20" Height="20"/></Button>
+                <Button x:Name="SaveOrderButton" Style="{StaticResource ToolIconButton}" ToolTip="Guardar un PDF nuevo en el Inbox con las páginas en el orden que ves (el original no se modifica)"><materialDesign:PackIcon Kind="ContentSaveOutline" Width="20" Height="20"/></Button>
+                <Rectangle Style="{StaticResource VSep}"/>
+                <Button x:Name="SelectAllButton" Style="{StaticResource ToolIconButton}" ToolTip="Seleccionar todas las páginas (Ctrl+A)"><materialDesign:PackIcon Kind="SelectAll" Width="20" Height="20"/></Button>
+                <Button x:Name="SelectNoneButton" Style="{StaticResource ToolIconButton}" ToolTip="Quitar la selección"><materialDesign:PackIcon Kind="SelectOff" Width="20" Height="20"/></Button>
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Bottom" Margin="10,4" Foreground="Gray" TextWrapping="Wrap"
+                   Text="Arrastra las miniaturas para cambiar el orden (o usa las flechas). Clic para elegir una página; Ctrl+clic suma páginas sueltas y Mayús+clic un intervalo. Girar cambia solo la orientación de la página (el texto reconocido sigue funcionando); extraer copia las páginas tal cual."/>
+        <ListBox x:Name="Thumbs" AllowDrop="True" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="6" BorderThickness="0">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel IsItemsHost="True"/></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Width="150" Margin="4">
+                        <Border Height="210" BorderThickness="1" BorderBrush="{DynamicResource AnaquelDivider}">
+                            <Image Source="{Binding Image}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                        <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

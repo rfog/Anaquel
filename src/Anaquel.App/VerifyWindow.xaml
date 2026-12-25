@@ -1,0 +1,71 @@
+<Window x:Class="Anaquel.VerifyWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:Anaquel"
+        Title="Verificar ficheros" Width="1100" Height="660" MinWidth="760" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" MinWidth="160"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.ColumnSpan="3" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Compara cada base con el estado guardado la última vez (nombre, tamaño y fecha de cada fichero) y lista lo nuevo, lo cambiado y lo borrado. Los cambios que aceptas pasan a ser el estado de referencia. La primera vez que se verifica una base solo se guarda su estado."/>
+
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <TextBlock DockPanel.Dock="Top" Text="Bases (Ctrl o Mayús para elegir varias)" Margin="0,0,0,6"/>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button x:Name="VerifyButton" Margin="0,0,0,4" HorizontalContentAlignment="Left" ToolTip="Verificar las bases seleccionadas, una detrás de otra">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FileCheckOutline" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Verificar seleccionadas" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="VerifyAllButton" Margin="0,0,0,4" HorizontalContentAlignment="Left" ToolTip="Verificar todas las bases, una detrás de otra">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="FolderSync" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Verificar todas las bases" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="CancelButton" IsEnabled="False" HorizontalContentAlignment="Left" ToolTip="Detener la verificación en curso">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Close" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Cancelar" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <ListBox x:Name="BasesList" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:BaseItem}">
+                        <StackPanel Margin="2,3" ToolTip="{Binding Path}">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Path}" Foreground="Gray" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="Cambios detectados" Margin="0,0,0,6"/>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button x:Name="AcceptSelectedButton" Margin="0,0,4,0" ToolTip="Aceptar solo los cambios seleccionados en la lista">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Aceptar seleccionados" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+                <Button x:Name="AcceptAllButton" ToolTip="Aceptar todos los cambios de la lista">
+                    <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="CheckAll" Width="18" Height="18" VerticalAlignment="Center"/><TextBlock Text="Aceptar todos" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                </Button>
+            </WrapPanel>
+            <ListView x:Name="ChangesList" SelectionMode="Extended">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Base" Width="120" DisplayMemberBinding="{Binding BaseName}"/>
+                        <GridViewColumn Header="Cambio" Width="130" DisplayMemberBinding="{Binding KindText}"/>
+                        <GridViewColumn Header="Fichero" Width="380" DisplayMemberBinding="{Binding Relative}"/>
+                        <GridViewColumn Header="Detalle" Width="190" DisplayMemberBinding="{Binding Detail}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+
+        <TextBlock x:Name="StatusText" Grid.Row="2" Grid.ColumnSpan="3" Foreground="Gray" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+</Window>

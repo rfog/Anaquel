@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Enviar a Anaquel</h1>
+  <p id="page" class="muted"></p>
+  <button data-action="pdf">Guardar la página (PDF)</button>
+  <button data-action="md">Guardar la página (Markdown)</button>
+  <button data-action="both">Guardar la página (PDF y Markdown)</button>
+  <button data-action="selection" id="selectionButton">Enviar la selección como nota</button>
+  <button data-action="link">Enviar solo el enlace</button>
+  <p id="status" aria-live="polite"></p>
+  <p class="muted"><a href="#" id="options">Dirección y clave…</a></p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
