@@ -4,7 +4,7 @@ Gestor personal de documentos para Windows en el que **tus ficheros siguen siend
 una forma rápida de recibirlos, buscarlos, archivarlos y trabajar con ellos. La interfaz está en español.
 
 > **Proyecto terminado.** La versión 2.5.0 es la última y este repositorio queda archivado: no se atienden incidencias ni
-> contribuciones. Lo sustituye **Scrinium**, que parte de este código.
+> contribuciones. Lo sustituye [**Scrinium**](https://github.com/rfog/Scrinium), que parte de este código.
 
 ## Qué hace
 
